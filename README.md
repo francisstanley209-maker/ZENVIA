@@ -1,8 +1,8 @@
-# ZENVIA# ZENVIA
+# ZENVIA
 
 Welcome to ZENVIA!
 
-ZENVIA is a messaging application project.
+ZENVIA - My messaging application.
 
 ## Our Goal
 Connect people through messages and calls.
@@ -12,4 +12,3 @@ Connect people through messages and calls.
 - Private messaging
 - Voice calls
 - Video calls
-ZENVIA - My messaging application

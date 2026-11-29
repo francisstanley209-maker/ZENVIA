@@ -35,6 +35,24 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
 main{padding-bottom:90px}
 #messages{margin-top:15px}
 .bubble{background:#0d5592;padding:12px;border-radius:14px;margin:10px 0;max-width:85%}
+
+.auth-box{
+background:#102b4b;
+padding:20px;
+border-radius:15px;
+margin:15px 0;
+}
+.auth-box h3{
+color:#20baff;
+}
+.auth-box button{
+background:#087cff;
+color:white;
+padding:12px;
+border-radius:25px;
+width:100%;
+margin-top:10px;
+}
 </style>
 </head>
 <body>
@@ -50,6 +68,21 @@ main{padding-bottom:90px}
 </div>
 
 <main>
+<section id="auth" class="page">
+  <div class="card auth-box">
+    <h3>Kreye kont ZENVIA</h3>
+    <input id="newName" placeholder="Non ou">
+    <input id="newEmail" type="email" placeholder="Imèl ou">
+    <input id="newPassword" type="password" placeholder="Modpas ou">
+    <button class="action" onclick="register()">Kreye kont</button>
+    <hr>
+    <h3>Konekte</h3>
+    <input id="loginEmail" type="email" placeholder="Imèl ou">
+    <input id="loginPassword" type="password" placeholder="Modpas ou">
+    <button class="action" onclick="login()">Konekte</button>
+    <p id="authMessage"></p>
+  </div>
+</section>
 <section id="chat" class="page active">
 <input placeholder="🔎 Chèche yon kontak...">
 <div class="person" onclick="openChat('Sipò ZENVIA')">
@@ -142,6 +175,30 @@ function sendMessage(){
  document.getElementById('messages').appendChild(bubble);
  input.value='';
 }
+function register(){
+ const name=document.getElementById('newName').value.trim();
+ const email=document.getElementById('newEmail').value.trim();
+ const password=document.getElementById('newPassword').value;
+
+ if(!name || !email || !password){
+  alert('Tanpri ranpli tout chan yo.');
+  return;
+ }
+
+ localStorage.setItem('zenviaUser',JSON.stringify({name,email,password}));
+ alert('Kont ou kreye avèk siksè!');
+}
+
+function login(){
+ const email=document.getElementById('loginEmail').value.trim();
+ const password=document.getElementById('loginPassword').value;
+ const user=JSON.parse(localStorage.getItem('zenviaUser')||'null');
+
+ if(user && user.email===email && user.password===password){
+  alert('Byenveni '+user.name+' sou ZENVIA!');
+ }else{
+  alert('Imèl oswa modpas pa kòrèk.');
+ }
 </script>
 </body>
 </html>

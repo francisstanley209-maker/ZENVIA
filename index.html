@@ -1,109 +1,107 @@
+
 <!DOCTYPE html>
 <html lang="ht">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZENVIA - Messaging App</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #071525;
-            color: white;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 420px;
-            text-align: center;
-            background: #10243a;
-            padding: 35px 25px;
-            border-radius: 20px;
-            box-shadow: 0 10px 35px #0006;
-        }
-
-        .logo {
-            font-size: 42px;
-            font-weight: bold;
-            color: #22d3c5;
-            margin-bottom: 12px;
-        }
-
-        h1 {
-            font-size: 25px;
-            margin-bottom: 12px;
-        }
-
-        p {
-            color: #b8c8d8;
-            line-height: 1.6;
-            margin-bottom: 25px;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px;
-            margin-bottom: 15px;
-            border: 1px solid #34516b;
-            border-radius: 10px;
-            background: #071525;
-            color: white;
-            font-size: 16px;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: #22d3c5;
-            color: #071525;
-            font-size: 17px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .footer {
-            margin-top: 25px;
-            font-size: 13px;
-            color: #8299ad;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENVIA</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#071426;
+ color:white;
+}
+header{
+ background:#10243d;
+ padding:22px;
+ text-align:center;
+}
+header h1{color:#20d6bd;margin:0}
+main{padding:25px;max-width:500px;margin:auto}
+.card{
+ background:#10243d;
+ padding:22px;
+ border-radius:15px;
+ margin-top:25px;
+}
+input{
+ width:100%;
+ padding:15px;
+ margin:10px 0;
+ border:0;
+ border-radius:8px;
+}
+button{
+ width:100%;
+ padding:15px;
+ background:#20d6bd;
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+}
+#chat{display:none}
+#messages{
+ height:250px;
+ overflow:auto;
+ padding:10px;
+ background:#071426;
+ margin:15px 0;
+ border-radius:8px;
+}
+.message{
+ background:#164b57;
+ padding:10px;
+ border-radius:10px;
+ margin:8px 0;
+}
+</style>
 </head>
-
 <body>
+<header>
+<h1>ZENVIA</h1>
+<p>Connect. Chat. Share.</p>
+</header>
 
-    <div class="container">
-        <div class="logo">ZENVIA</div>
+<main>
+<div class="card" id="welcome">
+<h2>Welcome to ZENVIA</h2>
+<p>Join our messaging community.</p>
+<input id="name" placeholder="Your name">
+<input id="email" type="email" placeholder="Your email">
+<button onclick="startChat()">GET STARTED</button>
+</div>
 
-        <h1>Welcome to ZENVIA</h1>
+<div class="card" id="chat">
+<h2 id="hello"></h2>
+<div id="messages"></div>
+<input id="message" placeholder="Write a message...">
+<button onclick="sendMessage()">SEND</button>
+</div>
+</main>
 
-        <p>
-            Connect with people.
-            Send messages and stay close to everyone.
-        </p>
-
-        <input type="text" placeholder="Your name">
-
-        <input type="email" placeholder="Your email">
-
-        <button>Get Started</button>
-
-        <div class="footer">
-            ZENVIA © 2026
-        </div>
-    </div>
-
+<script>
+function startChat(){
+ let name=document.getElementById("name").value.trim();
+ let email=document.getElementById("email").value.trim();
+ if(!name || !email){
+ alert("Enter your name and email");
+ return;
+ }
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("chat").style.display="block";
+ document.getElementById("hello").innerText="Hello, "+name+"!";
+}
+function sendMessage(){
+ let input=document.getElementById("message");
+ if(!input.value.trim())return;
+ let msg=document.createElement("div");
+ msg.className="message";
+ msg.textContent=input.value;
+ document.getElementById("messages").appendChild(msg);
+ input.value="";
+}
+</script>
 </body>
 </html>

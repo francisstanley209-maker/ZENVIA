@@ -7,100 +7,140 @@
 <title>ZENVIA</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#071426;
- color:white;
-}
-header{
- background:#10243d;
- padding:22px;
- text-align:center;
-}
-header h1{color:#20d6bd;margin:0}
-main{padding:25px;max-width:500px;margin:auto}
-.card{
- background:#10243d;
- padding:22px;
- border-radius:15px;
- margin-top:25px;
-}
-input{
- width:100%;
- padding:15px;
- margin:10px 0;
- border:0;
- border-radius:8px;
-}
-button{
- width:100%;
- padding:15px;
- background:#20d6bd;
- border:0;
- border-radius:8px;
- font-weight:bold;
-}
-#chat{display:none}
-#messages{
- height:250px;
- overflow:auto;
- padding:10px;
- background:#071426;
- margin:15px 0;
- border-radius:8px;
-}
-.message{
- background:#164b57;
- padding:10px;
- border-radius:10px;
- margin:8px 0;
-}
+body{margin:0;background:#061426;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#09213e;display:flex;align-items:center;gap:12px}
+.logo{background:#087cff;border-radius:50%;padding:12px;font-size:25px;font-weight:bold}
+h2{margin:0;color:#20baff}
+header small{color:#a8c6e8}
+.tabs{display:flex;justify-content:space-around;padding:15px 5px;background:#0b203b}
+button{border:0;cursor:pointer}
+.tab{background:transparent;color:#b7cce4;font-size:15px;padding:10px}
+.tab.active{color:#19baff;border-bottom:3px solid #19baff}
+main{padding:10px}
+.page{display:none}
+.page.active{display:block}
+.person{display:flex;align-items:center;padding:15px 8px;border-bottom:1px solid #203957;gap:13px;cursor:pointer}
+.avatar{width:49px;height:49px;border-radius:50%;background:#087cff;display:grid;place-items:center;font-size:22px}
+.info{flex:1}
+.info strong{font-size:16px}
+.info p{margin:6px 0 0;color:#a9bed5;font-size:13px}
+.time{color:#17baff;font-size:12px}
+.card{background:#102b4b;border:1px solid #1769b7;border-radius:15px;padding:18px;margin:12px 0}
+.action{background:#087cff;color:white;border-radius:25px;padding:12px 20px}
+input{background:#102b4b;color:white;border:1px solid #2372b5;border-radius:25px;padding:13px;width:100%;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#091c35;display:flex;justify-content:space-around;padding:13px 2px;border-top:1px solid #1b4168}
+nav button{background:none;color:#a9bed5;font-size:12px}
+nav button.active{color:#18baff}
+nav span{display:block;font-size:20px;margin-bottom:4px}
+main{padding-bottom:90px}
+#messages{margin-top:15px}
+.bubble{background:#0d5592;padding:12px;border-radius:14px;margin:10px 0;max-width:85%}
 </style>
 </head>
 <body>
 <header>
-<h1>ZENVIA</h1>
-<p>Connect. Chat. Share.</p>
+<div class="logo">Z</div>
+<div><h2>ZENVIA</h2><small>Toujou konekte 💙</small></div>
 </header>
 
-<main>
-<div class="card" id="welcome">
-<h2>Welcome to ZENVIA</h2>
-<p>Join our messaging community.</p>
-<input id="name" placeholder="Your name">
-<input id="email" type="email" placeholder="Your email">
-<button onclick="startChat()">GET STARTED</button>
+<div class="tabs">
+<button class="tab active" onclick="showPage('chat',this)">Chat</button>
+<button class="tab" onclick="showPage('status',this)">Estati</button>
+<button class="tab" onclick="showPage('calls',this)">Apèl</button>
 </div>
 
-<div class="card" id="chat">
-<h2 id="hello"></h2>
-<div id="messages"></div>
-<input id="message" placeholder="Write a message...">
-<button onclick="sendMessage()">SEND</button>
+<main>
+<section id="chat" class="page active">
+<input placeholder="🔎 Chèche yon kontak...">
+<div class="person" onclick="openChat('Sipò ZENVIA')">
+<div class="avatar">Z</div>
+<div class="info"><strong>Sipò ZENVIA</strong><p>Byenveni sou ZENVIA! 💙</p></div>
+<div class="time">Kounye a</div>
 </div>
+<div class="person" onclick="openChat('Stanley')">
+<div class="avatar">👨</div>
+<div class="info"><strong>Stanley</strong><p>Bonjou! Kijan ou ye?</p></div>
+<div class="time">10:30</div>
+</div>
+<div class="person" onclick="openChat('Sterline')">
+<div class="avatar">👩</div>
+<div class="info"><strong>Sterline</strong><p>Nou la! ❤️</p></div>
+<div class="time">09:45</div>
+</div>
+<div class="person" onclick="openChat('Fanatik ZENVIA')">
+<div class="avatar">👥</div>
+<div class="info"><strong>Fanatik ZENVIA</strong><p>Byenveni nan gwoup la!</p></div>
+<div class="time">08:20</div>
+</div>
+</section>
+
+<section id="status" class="page">
+<h3>Estati</h3>
+<div class="card">➕ Ajoute estati mwen</div>
+<div class="person"><div class="avatar">👨</div><div class="info"><strong>Stanley</strong><p>Nouvo estati</p></div></div>
+<div class="person"><div class="avatar">👩</div><div class="info"><strong>Sterline</strong><p>Nouvo estati</p></div></div>
+</section>
+
+<section id="calls" class="page">
+<h3>Apèl</h3>
+<div class="card">📞 Kòmanse yon nouvo apèl</div>
+<div class="person"><div class="avatar">👨</div><div class="info"><strong>Stanley</strong><p>Apèl resan</p></div></div>
+</section>
+
+<section id="groups" class="page">
+<h3>Gwoup mwen yo</h3>
+<div class="card">👥 Fanatik ZENVIA</div>
+<button class="action" onclick="alert('Fonksyon sa a ap vini nan pwochen vèsyon an.')">Kreye gwoup</button>
+</section>
+
+<section id="profile" class="page">
+<h3>Pwofil mwen</h3>
+<div class="card">
+<div style="font-size:45px">👤</div>
+<h2>Itilizatè ZENVIA</h2>
+<p>Byenveni nan ZENVIA</p>
+</div>
+<button class="action" onclick="alert('Anviwònman ap vini talè.')">Anviwònman</button>
+</section>
+
+<section id="conversation" class="page">
+<button class="action" onclick="showPage('chat',null)">← Retounen</button>
+<h3 id="contact">Konvèsasyon</h3>
+<div id="messages"><div class="bubble">Byenveni sou ZENVIA! 💙</div></div>
+<input id="message" placeholder="Ekri mesaj ou...">
+<button class="action" onclick="sendMessage()">Voye mesaj</button>
+</section>
 </main>
 
+<nav>
+<button class="active" onclick="showPage('chat',null,this)"><span>💬</span>Chat</button>
+<button onclick="showPage('groups',null,this)"><span>👥</span>Gwoup</button>
+<button onclick="showPage('status',null,this)"><span>⭕</span>Mizajou</button>
+<button onclick="showPage('calls',null,this)"><span>📞</span>Apèl</button>
+<button onclick="showPage('profile',null,this)"><span>👤</span>Pwofil</button>
+</nav>
+
 <script>
-function startChat(){
- let name=document.getElementById("name").value.trim();
- let email=document.getElementById("email").value.trim();
- if(!name || !email){
- alert("Enter your name and email");
- return;
- }
- document.getElementById("welcome").style.display="none";
- document.getElementById("chat").style.display="block";
- document.getElementById("hello").innerText="Hello, "+name+"!";
+function showPage(id,tab,nav){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ document.querySelectorAll('nav button').forEach(t=>t.classList.remove('active'));
+ if(tab)tab.classList.add('active');
+ if(nav)nav.classList.add('active');
+}
+function openChat(name){
+ document.getElementById('contact').textContent=name;
+ showPage('conversation',null);
 }
 function sendMessage(){
- let input=document.getElementById("message");
+ const input=document.getElementById('message');
  if(!input.value.trim())return;
- let msg=document.createElement("div");
- msg.className="message";
- msg.textContent=input.value;
- document.getElementById("messages").appendChild(msg);
- input.value="";
+ const bubble=document.createElement('div');
+ bubble.className='bubble';
+ bubble.textContent=input.value;
+ document.getElementById('messages').appendChild(bubble);
+ input.value='';
 }
 </script>
 </body>

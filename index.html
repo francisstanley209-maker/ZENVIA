@@ -57,6 +57,7 @@ margin-top:10px;
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#087cff">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header>
@@ -207,6 +208,15 @@ function login(){
 }
 <script>
   // Lòt kòd aplikasyon ou an
+
+const SUPABASE_URL = "https://uhnporhhezgmuuexxfzi.supabase.co";
+
+const SUPABASE_ANON_KEY = "METE_KLE_PIBLIK_LA_ISIT";
+
+const zenviaDB = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 </script>
 
 <script>

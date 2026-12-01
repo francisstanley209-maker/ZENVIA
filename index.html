@@ -146,12 +146,14 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
  <button onclick="showPage('profile',null,this)"><span>👤</span>Pwofil</button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://uhnporhhezgmuuexxfzi.supabase.co";
 
 const SUPABASE_ANON_KEY = "sb_publishable_v60DUVCcAc97j0x7F7Tl2Q_VyqxUCm";
 
-const supabaseClient = window.supabase.createClient(
+const zenviaDB = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );

@@ -147,8 +147,14 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
 </nav>
 
 <script>
-const SUPABASE_URL="https://uhnporhhezgmuuexxfzi.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_v60DUVCcAc97j0x7F7Tl2Q_VyqxUCm";
+const SUPABASE_URL = "https://uhnporhhezgmuuexxfzi.supabase.co";
+
+const SUPABASE_ANON_KEY = "sb_publishable_v60DUVCcAc97j0x7F7Tl2Q_VyqxUCm";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
 const zenviaDB=window.supabase.createClient(
  SUPABASE_URL,SUPABASE_ANON_KEY

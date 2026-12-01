@@ -70,6 +70,27 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
 <section id="auth" class="page">
 <div class="auth-box">
 <h3>Kreye kont ZENVIA</h3>
+<div class="card">
+  <h3>Konekte ak telefòn</h3>
+
+  <input id="phoneNumber" type="tel"
+  placeholder="+509 Nimewo telefòn ou">
+
+  <div id="recaptcha-container"></div>
+
+  <button class="action" onclick="sendPhoneCode()">
+    Voye kòd SMS
+  </button>
+
+  <input id="verificationCode"
+  placeholder="Antre kòd verifikasyon an">
+
+  <button class="action" onclick="verifyPhoneCode()">
+    Verifye kòd la
+  </button>
+
+  <p id="phoneAuthMessage"></p>
+</div>
 <input id="newName" placeholder="Non ou">
 <input id="newEmail" type="email" placeholder="Imèl ou">
 <input id="newPassword" type="password" placeholder="Modpas ou">
@@ -347,6 +368,91 @@ function startCall(){
 }
 
 checkSession();
+</script>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDpTCoXK3Be6SvDcCDTmH0Xty7sYYsTM2o",
+  authDomain: "zenvia-43605.firebaseapp.com",
+  projectId: "zenvia-43605",
+  storageBucket: "zenvia-43605.firebasestorage.app",
+  messagingSenderId: "545542685367",
+  appId: "1:545542685367:web:c2c88ce71207ba16a14332"
+};
+
+const app = getApps().length
+  ? getApps()[0]
+  : initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+let confirmationResult = null;
+let verifier = null;
+
+window.sendPhoneCode = async function() {
+  const phone = document.getElementById("phoneNumber").value.trim();
+  const message = document.getElementById("phoneAuthMessage");
+
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+    message.textContent = "Mete nimewo a ak kòd peyi a, egzanp +509XXXXXXXX.";
+    return;
+  }
+
+  try {
+    message.textContent = "Preparasyon SMS la...";
+
+    if (!verifier) {
+      verifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+        size: "normal"
+      });
+    }
+
+    confirmationResult = await signInWithPhoneNumber(
+      auth, phone, verifier
+    );
+
+    message.textContent = "Kòd la voye. Verifye telefòn ou.";
+  } catch (error) {
+    message.textContent = "Erè: " + error.message;
+    if (verifier) {
+      verifier.clear();
+      verifier = null;
+    }
+  }
+};
+
+window.verifyPhoneCode = async function() {
+  const code = document.getElementById("verificationCode").value.trim();
+  const message = document.getElementById("phoneAuthMessage");
+
+  if (!confirmationResult || !code) {
+    message.textContent = "Antre kòd verifikasyon an.";
+    return;
+  }
+
+  try {
+    const result = await confirmationResult.confirm(code);
+
+    document.getElementById("profileName").textContent =
+      result.user.displayName || "Itilizatè ZENVIA";
+
+    document.getElementById("profileEmail").textContent =
+      result.user.phoneNumber;
+
+    message.textContent = "Ou konekte avèk siksè!";
+    showPage("profile");
+  } catch (error) {
+    message.textContent = "Kòd la pa bon. Eseye ankò.";
+  }
+};
 </script>
 
 <script>

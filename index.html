@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#087cff">
+<link rel="manifest" href="./manifest.json">
 <title>ZENVIA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -715,5 +716,16 @@ zenviaDB.auth.onAuthStateChange((event,session)=>{
 
 checkSession();
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("ZENVIA Service Worker aktive"))
+      .catch(error => console.error("Erè Service Worker:", error));
+  });
+}
+</script>
+
 </body>
 </html>

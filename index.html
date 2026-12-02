@@ -153,11 +153,17 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
 <script>
 /* KONEKSYON SUPABASE */
 
+
 const SUPABASE_URL = "https://uhnporhhezgmuuexxfzi.supabase.co";
 
-sb_publishable_RU7ydrlOC2ZPyrJVpnFU3A_40GozuGu  = 
+// Mete vrè Publishable Key Supabase pwojè ZENVIA a isit la.
+const SUPABASE_ANON_KEY = "MET_PUBLISHABLE_KEY_LA_ISIT";
 
-const SUPABASE_ANON_KEY = "sb_publishable_RU7ydrlOC2ZPyrJVpnFU3A_40GozuGu";
+const zenviaDB = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
 
 const zenviaDB = window.supabase.createClient(
  SUPABASE_URL,

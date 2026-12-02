@@ -1,13 +1,16 @@
+
 {
   "name": "ZENVIA",
   "short_name": "ZENVIA",
-  "start_url": "./index.html",
+  "description": "ZENVIA - Toujou konekte",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#087cff",
   "icons": [
     {
-      "src": "File_0000000022a081f9beb3cd4ce655077f.png",
+      "src": "./icon.png",
       "sizes": "192x192",
       "type": "image/png"
     }

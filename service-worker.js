@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "zenvia-v4";
+const CACHE_NAME = "zenvia-v5";
 
 const FILES = [
   "./",
@@ -20,9 +19,9 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key =>
-          key.startsWith("zenvia-") && key !== CACHE_NAME
-        ).map(key => caches.delete(key))
+        keys
+          .filter(key => key.startsWith("zenvia-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
       )
     )
   );

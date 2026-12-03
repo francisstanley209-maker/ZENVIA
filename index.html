@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ht">
 <head>
@@ -174,44 +173,69 @@ hr{border:0;border-top:1px solid #294866;margin:18px 0}
 
 <script>
 const SUPABASE_URL="https://uhnporhhezgmuuexxfzi.supabase.co";
-const SUPABASE_ANON_KEY="METE_BON_PUBLISHABLE_KEY_OU_ISIT";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const SUPABASE_ANON_KEY="sb_publishable_v60DUVCcAc97j0x7F7Tl2Q_VyqxUCm";
 const BUCKET="zenvia-media";
 
-let currentUser=null;
-let currentProfile=null;
-let activeContact=null;
-let activeGroup=null;
-let messageChannel=null;
-let groupChannel=null;
+let db=null,dbInitError=null;
+let currentUser=null,currentProfile=null,activeContact=null,activeGroup=null,messageChannel=null,groupChannel=null;
 
 const $=id=>document.getElementById(id);
 
+// Meni yo dwe kontinye mache menm si Supabase pa disponib.
+try{
+ if(!window.supabase || typeof window.supabase.createClient!=="function"){
+  throw new Error("Bibliyotèk koneksyon an pa chaje. Verifye entènèt la.");
+ }
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+}catch(e){
+ dbInitError=e;
+}
+
 function showPage(id,tab,navBtn){
+ const target=$(id);
+ if(!target)return;
+
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- $(id).classList.add('active');
+ target.classList.add('active');
+
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+
  if(tab)tab.classList.add('active');
  if(navBtn)navBtn.classList.add('active');
 }
 
 function say(id,msg){
- $(id).textContent=msg;
+ const el=$(id);
+ if(el)el.textContent=msg;
 }
 
 async function uploadImage(file,folder){
  if(!file)return null;
+
+ if(!db)throw new Error("Koneksyon Supabase la pa pare.");
  if(!file.type.startsWith('image/'))throw new Error('Chwazi yon foto.');
  if(file.size>5*1024*1024)throw new Error('Foto a dwe pi piti pase 5 MB.');
+
  const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');
  const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
- const {error}=await db.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+
+ const {error}=await db.storage.from(BUCKET).upload(path,file,{
+  upsert:false,
+  contentType:file.type
+ });
+
  if(error)throw error;
+
  return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 async function register(){
+ if(!db){
+  say('authMessage','Koneksyon Supabase la pa pare: '+(dbInitError?.message||'Verifye entènèt la ak kle piblik la.'));
+  return;
+ }
+
  const name=$('newName').value.trim();
  const phone=$('newPhone').value.trim();
  const email=$('newEmail').value.trim();
@@ -221,6 +245,7 @@ async function register(){
   say('authMessage','Tanpri ranpli tout chan yo.');
   return;
  }
+
  if(password.length<6){
   say('authMessage','Modpas la dwe gen omwen 6 karaktè.');
   return;
@@ -231,7 +256,12 @@ async function register(){
  const {data,error}=await db.auth.signUp({
   email,
   password,
-  options:{data:{full_name:name,phone_number:phone}}
+  options:{
+   data:{
+    full_name:name,
+    phone_number:phone
+   }
+  }
  });
 
  if(error){
@@ -242,20 +272,21 @@ async function register(){
  if(data.user){
   if(data.session){
    currentUser=data.user;
-   try{
-    await saveProfileData(name,phone,null);
-    await loadApp();
-    say('authMessage','Kont ou kreye!');
-   }catch(e){
-    say('authMessage','Kont kreye, men pwofil la gen yon erè: '+e.message);
-   }
+   await saveProfileData(name,phone,null);
+   await loadApp();
+   say('authMessage','Kont ou kreye!');
   }else{
-   say('authMessage','Kont la kreye. Verifye imèl ou, apre sa konekte.');
+   say('authMessage','Kont la kreye. Verifye imèl ou, apre sa konekte. Non ak nimewo ou ap rete nan kont lan.');
   }
  }
 }
 
 async function login(){
+ if(!db){
+  say('authMessage','Koneksyon Supabase la pa pare: '+(dbInitError?.message||'Verifye entènèt la ak kle piblik la.'));
+  return;
+ }
+
  const email=$('loginEmail').value.trim();
  const password=$('loginPassword').value;
 
@@ -279,8 +310,8 @@ async function login(){
 }
 
 async function logout(){
- if(messageChannel)await db.removeChannel(messageChannel);
- if(groupChannel)await db.removeChannel(groupChannel);
+ if(!db)return;
+
  await db.auth.signOut();
  currentUser=null;
  currentProfile=null;
@@ -297,7 +328,9 @@ async function saveProfileData(name,phone,avatar){
  };
 
  const {data,error}=await db.from('profiles').upsert(payload).select().single();
+
  if(error)throw error;
+
  currentProfile=data;
  return data;
 }
@@ -338,23 +371,13 @@ function renderProfile(){
  $('profilePhoneInput').value=currentProfile.phone_number||'';
  $('profileEmail').textContent=currentUser.email||'';
 
- $('profileAvatar').innerHTML='';
-
- if(currentProfile.avatar_url){
-  const img=document.createElement('img');
-  img.src=currentProfile.avatar_url;
-  img.alt='Foto pwofil';
-  $('profileAvatar').appendChild(img);
- }else{
-  $('profileAvatar').textContent='👤';
- }
+ $('profileAvatar').innerHTML=currentProfile.avatar_url
+  ?'<img src="'+currentProfile.avatar_url+'" alt="Foto pwofil">'
+  :'👤';
 }
 
 async function loadApp(){
- const {data,error}=await db.from('profiles')
-  .select('*')
-  .eq('id',currentUser.id)
-  .maybeSingle();
+ const {data,error}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
 
  if(error){
   say('profileMessage','Erè pwofil: '+error.message);
@@ -365,6 +388,7 @@ async function loadApp(){
 
  if(!currentProfile){
   const meta=currentUser.user_metadata||{};
+
   try{
    await saveProfileData(
     meta.full_name||'Itilizatè ZENVIA',
@@ -385,6 +409,12 @@ async function loadApp(){
 }
 
 async function checkSession(){
+ if(!db){
+  showPage('auth');
+  say('authMessage','Meni yo disponib, men koneksyon an pa pare: '+(dbInitError?.message||'Verifye entènèt la ak kle piblik la.'));
+  return;
+ }
+
  const {data}=await db.auth.getSession();
 
  if(data.session){
@@ -466,15 +496,13 @@ async function openChat(person){
  $('contactTitle').textContent=person.full_name||'Konvèsasyon';
  $('contactPhone').textContent=person.phone_number||'';
  $('messages').innerHTML='';
- showPage('conversation');
 
+ showPage('conversation');
  await loadMessages();
 
- if(messageChannel)await db.removeChannel(messageChannel);
+ if(messageChannel)db.removeChannel(messageChannel);
 
- const contactId=person.id;
-
- messageChannel=db.channel('dm-'+[currentUser.id,contactId].sort().join('-'))
+ messageChannel=db.channel('dm-'+[currentUser.id,person.id].sort().join('-'))
   .on('postgres_changes',{
    event:'INSERT',
    schema:'public',
@@ -483,8 +511,8 @@ async function openChat(person){
    const m=payload.new;
 
    if(
-    (m.sender_id===currentUser.id&&m.receiver_id===contactId)||
-    (m.sender_id===contactId&&m.receiver_id===currentUser.id)
+    (m.sender_id===currentUser.id&&m.receiver_id===activeContact.id)||
+    (m.sender_id===activeContact.id&&m.receiver_id===currentUser.id)
    ){
     appendMessage(m);
    }
@@ -528,7 +556,7 @@ async function loadMessages(){
  }
 
  $('messages').innerHTML='';
- (data||[]).forEach(appendMessage);
+ data.forEach(appendMessage);
 }
 
 async function sendMessage(){
@@ -544,15 +572,12 @@ async function sendMessage(){
  try{
   const image_url=file?await uploadImage(file,'messages'):null;
 
-  const {data,error}=await db.from('messages')
-   .insert({
-    sender_id:currentUser.id,
-    receiver_id:activeContact.id,
-    content:content||null,
-    image_url
-   })
-   .select()
-   .single();
+  const {data,error}=await db.from('messages').insert({
+   sender_id:currentUser.id,
+   receiver_id:activeContact.id,
+   content:content||null,
+   image_url
+  }).select().single();
 
   if(error)throw error;
 
@@ -587,8 +612,7 @@ async function publishStatus(){
   const {error}=await db.from('statuses').insert({
    user_id:currentUser.id,
    content:content||null,
-   image_url,
-   expires_at:new Date(Date.now()+24*60*60*1000).toISOString()
+   image_url
   });
 
   if(error)throw error;
@@ -607,8 +631,7 @@ async function loadStatuses(){
  if(!currentUser)return;
 
  const {data,error}=await db.from('statuses')
-  .select('id,user_id,content,image_url,created_at,expires_at,profiles(full_name,avatar_url)')
-  .gt('expires_at',new Date().toISOString())
+  .select('id,user_id,content,image_url,created_at,profiles(full_name,avatar_url)')
   .order('created_at',{ascending:false})
   .limit(50);
 
@@ -619,7 +642,7 @@ async function loadStatuses(){
 
  $('statusList').innerHTML='';
 
- (data||[]).forEach(s=>{
+ data.forEach(s=>{
   const card=document.createElement('div');
   card.className='card';
 
@@ -643,17 +666,20 @@ async function loadStatuses(){
   const time=document.createElement('p');
   time.className='muted';
   time.textContent=new Date(s.created_at).toLocaleString();
-  card.appendChild(time);
 
+  card.appendChild(time);
   $('statusList').appendChild(card);
  });
 
- if(!data?.length){
-  $('statusList').textContent='Poko gen estati.';
- }
+ if(!data.length)$('statusList').textContent='Poko gen estati.';
 }
 
 async function createGroup(){
+ if(!currentUser){
+  showPage('auth');
+  return;
+ }
+
  const name=$('groupName').value.trim();
 
  if(!name){
@@ -663,20 +689,14 @@ async function createGroup(){
 
  try{
   const {data,error}=await db.from('groups')
-   .insert({
-    name,
-    created_by:currentUser.id
-   })
+   .insert({name,created_by:currentUser.id})
    .select()
    .single();
 
   if(error)throw error;
 
   const {error:memberError}=await db.from('group_members')
-   .insert({
-    group_id:data.id,
-    user_id:currentUser.id
-   });
+   .insert({group_id:data.id,user_id:currentUser.id});
 
   if(memberError)throw memberError;
 
@@ -712,23 +732,4 @@ async function loadGroups(){
 
  const {data:groups,error:groupError}=await db.from('groups')
   .select('id,name,created_at')
-  .in('id',ids);
-
- if(groupError){
-  $('groupList').textContent='Erè chajman gwoup: '+groupError.message;
-  return;
- }
-
- (groups||[]).forEach(group=>{
-  const b=document.createElement('div');
-  b.className='person';
-
-  const av=document.createElement('div');
-  av.className='avatar';
-  av.textContent='👥';
-
-  const info=document.createElement('div');
-  info.className='info';
-
-  const title=document.createElement('strong');
-  title.textCont
+  .in('id',ids

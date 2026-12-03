@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#087cff"/>
+  <path d="M100 120h312v220H250l-100 80v-80h-50z" fill="#ffffff"/>
+  <circle cx="190" cy="230" r="18" fill="#087cff"/>
+  <circle cx="256" cy="230" r="18" fill="#087cff"/>
+  <circle cx="322" cy="230" r="18" fill="#087cff"/>
+  <text x="256" y="450"
+        font-size="55"
+        font-family="Arial"
+        font-weight="bold"
+        text-anchor="middle"
+        fill="#ffffff">ZENVIA</text>
+</svg>

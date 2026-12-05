@@ -738,4 +738,206 @@ async function loadStatuses(){
   $('statusList').appendChild(card);
  });
 
- if(!data.length)$('statusList').textContent='Poko g
+
+if(!data.length){
+  $('statusList').textContent='Poko gen estati pou kounye a.';
+ }
+}
+
+async function loadGroups(){
+ if(!currentUser)return;
+
+ const {data:members,error:memberError}=await db
+  .from('group_members')
+  .select('group_id')
+  .eq('user_id',currentUser.id);
+
+ if(memberError){
+  $('groupList').textContent='Erè gwoup: '+memberError.message;
+  return;
+ }
+
+ $('groupList').innerHTML='';
+
+ const ids=(members||[]).map(m=>m.group_id);
+
+ if(!ids.length){
+  $('groupList').textContent='Ou poko nan okenn gwoup.';
+  return;
+ }
+
+ const {data:groups,error}=await db
+  .from('groups')
+  .select('*')
+  .in('id',ids);
+
+ if(error){
+  $('groupList').textContent='Erè: '+error.message;
+  return;
+ }
+
+ groups.forEach(g=>{
+  const el=document.createElement('div');
+  el.className='person';
+
+  const info=document.createElement('div');
+  info.className='info';
+
+  const name=document.createElement('strong');
+  name.textContent=g.name||'Gwoup ZENVIA';
+
+  info.appendChild(name);
+  el.textContent='👥 ';
+  el.appendChild(info);
+  el.onclick=()=>openGroup(g);
+
+  $('groupList').appendChild(el);
+ });
+}
+
+async function createGroup(){
+ if(!currentUser){
+  showPage('auth');
+  return;
+ }
+
+ const name=$('groupName').value.trim();
+
+ if(!name){
+  alert('Antre non gwoup la.');
+  return;
+ }
+
+ try{
+  const {data:group,error}=await db
+   .from('groups')
+   .insert({
+    name:name,
+    created_by:currentUser.id
+   })
+   .select()
+   .single();
+
+  if(error)throw error;
+
+  const {error:memberError}=await db
+   .from('group_members')
+   .insert({
+    group_id:group.id,
+    user_id:currentUser.id
+   });
+
+  if(memberError)throw memberError;
+
+  $('groupName').value='';
+  await loadGroups();
+  alert('Gwoup la kreye!');
+
+ }catch(e){
+  alert('Erè gwoup: '+e.message);
+ }
+}
+
+async function openGroup(group){
+ activeGroup=group;
+ $('groupTitle').textContent=group.name||'Gwoup';
+ $('groupMessages').innerHTML='';
+ showPage('groupConversation');
+
+ if(groupChannel){
+  await db.removeChannel(groupChannel);
+  groupChannel=null;
+ }
+
+ groupChannel=db.channel('group-'+group.id)
+ .on('postgres_changes',{
+  event:'INSERT',
+  schema:'public',
+  table:'group_messages',
+  filter:'group_id=eq.'+group.id
+ },payload=>{
+  appendGroupMessage(payload.new);
+ })
+ .subscribe();
+
+ await loadGroupMessages();
+}
+
+function appendGroupMessage(m){
+ const box=$('groupMessages');
+ if(!box)return;
+
+ if(m.id && box.querySelector('[data-message-id="'+m.id+'"]'))return;
+
+ const el=document.createElement('div');
+ el.className='bubble'+
+  (String(m.user_id)===String(currentUser.id)?' mine':'');
+
+ if(m.id)el.dataset.messageId=m.id;
+
+ const t=document.createElement('div');
+ t.textContent=m.content||'';
+ el.appendChild(t);
+
+ box.appendChild(el);
+ box.scrollTop=box.scrollHeight;
+}
+
+async function loadGroupMessages(){
+ if(!activeGroup)return;
+
+ const {data,error}=await db
+  .from('group_messages')
+  .select('*')
+  .eq('group_id',activeGroup.id)
+  .order('created_at',{ascending:true});
+
+ if(error){
+  $('groupMessages').textContent='Erè: '+error.message;
+  return;
+ }
+
+ $('groupMessages').innerHTML='';
+ (data||[]).forEach(appendGroupMessage);
+}
+
+async function sendGroupMessage(){
+ if(!currentUser||!activeGroup)return;
+
+ const content=$('groupMessageText').value.trim();
+ if(!content)return;
+
+ try{
+  const {data,error}=await db
+   .from('group_messages')
+   .insert({
+    group_id:activeGroup.id,
+    user_id:currentUser.id,
+    content:content
+   })
+   .select()
+   .single();
+
+  if(error)throw error;
+
+  appendGroupMessage(data);
+  $('groupMessageText').value='';
+
+ }catch(e){
+  alert('Erè mesaj gwoup: '+e.message);
+ }
+}
+
+function startZenvia(){
+ checkSession();
+
+ if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./service-worker.js')
+   .catch(e=>console.log('Service worker:',e));
+ }
+}
+
+startZenvia();
+</script>
+</body>
+</html>

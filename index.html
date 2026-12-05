@@ -1,485 +1,390 @@
+
 <!DOCTYPE html>
 <html lang="ht">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENVIA</title>
 <meta name="theme-color" content="#087cff">
 <link rel="manifest" href="manifest.json">
-<title>ZENVIA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#061426;color:#fff;font-family:Arial,sans-serif}
-header{padding:14px;background:#09213e;display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:5}
-.logo img{width:44px;height:44px;object-fit:contain;border-radius:50%}
-h2{margin:0;color:#20baff}
-header small{color:#a8c6e8}
-.header-btn,.action{background:#087cff;color:#fff;border:0;border-radius:24px;padding:11px 16px;cursor:pointer}
-.header-btn{margin-left:auto}
-.tabs{display:flex;justify-content:space-around;background:#0b203b}
-.tab{background:none;color:#b7cce4;padding:13px 20px;font-size:15px;border:0}
+body{margin:0;background:#061426;color:white;font-family:Arial,sans-serif}
+header{padding:14px;background:#09213e;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+.logo img,.avatar-img{width:46px;height:46px;object-fit:cover;border-radius:50%;background:#087cff}
+h2{margin:0;color:#20baff}header small{color:#a8c6e8}
+.header-btn{margin-left:auto;background:#087cff;color:white;padding:10px 13px;border-radius:20px}
+.tabs{display:flex;justify-content:space-around;padding:10px 5px;background:#0b203b}
+button{border:0;cursor:pointer}
+.tab{background:transparent;color:#b7cce4;font-size:15px;padding:10px}
 .tab.active{color:#19baff;border-bottom:3px solid #19baff}
-main{padding:12px 12px 88px;max-width:760px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-input,textarea{background:#102b4b;color:white;border:1px solid #2372b5;border-radius:13px;padding:13px;width:100%;margin:7px 0;font:inherit}
-textarea{min-height:85px;resize:vertical}
+main{padding:10px 10px 90px;max-width:760px;margin:auto}
+.page{display:none}.page.active{display:block}
+.person{display:flex;align-items:center;padding:13px 8px;border-bottom:1px solid #203957;gap:13px;cursor:pointer}
+.avatar{width:49px;height:49px;flex:0 0 49px;border-radius:50%;background:#087cff;display:grid;place-items:center;font-size:22px;overflow:hidden}
+.info{flex:1;min-width:0}.info strong{font-size:16px}.info p{margin:6px 0 0;color:#a9bed5;font-size:13px;overflow-wrap:anywhere}
+.time{color:#17baff;font-size:12px}
 .card,.auth-box{background:#102b4b;border:1px solid #1769b7;border-radius:15px;padding:16px;margin:12px 0}
-.person{display:flex;align-items:center;padding:13px 7px;border-bottom:1px solid #203957;gap:12px;cursor:pointer}
-.avatar{width:48px;height:48px;border-radius:50%;background:#087cff;display:grid;place-items:center;font-size:20px;overflow:hidden;flex-shrink:0}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.info{flex:1;min-width:0}
-.info strong{font-size:15px}
-.info p{margin:5px 0 0;color:#a9bed5;font-size:13px;overflow-wrap:anywhere}
-.muted{color:#a9bed5;font-size:13px}
-.bubble{background:#0d5592;padding:11px 13px;border-radius:14px;margin:9px 0;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap}
-.bubble.mine{background:#126b55;margin-left:auto}
+.action{background:#087cff;color:white;border-radius:25px;padding:12px 18px;margin:5px 0}
+.secondary{background:#23415f;color:white;border-radius:25px;padding:11px 16px;margin:5px 0}
+input{background:#102b4b;color:white;border:1px solid #2372b5;border-radius:25px;padding:13px;width:100%;margin:8px 0}
+input[type=file]{border-radius:12px;padding:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#091c35;display:flex;justify-content:space-around;padding:10px 2px;border-top:1px solid #1b4168;z-index:3}
+nav button{background:none;color:#a9bed5;font-size:12px}
+nav button.active{color:#18baff}nav span{display:block;font-size:20px;margin-bottom:4px}
+.bubble{background:#0d5592;padding:11px 13px;border-radius:14px;margin:9px 0;max-width:88%;overflow-wrap:anywhere}
+.bubble.mine{background:#087044;margin-left:auto}
 .bubble img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:7px}
-.row{display:flex;gap:8px;align-items:center}
-.row input{flex:1}
-.row button{white-space:nowrap}
-nav{position:fixed;bottom:0;left:0;right:0;background:#091c35;display:flex;justify-content:space-around;padding:9px 2px;border-top:1px solid #1b4168;z-index:5}
-nav button{background:none;color:#a9bed5;font-size:11px;padding:3px;border:0}
-nav button.active{color:#18baff}
-nav span{display:block;font-size:19px;margin-bottom:3px}
-.action:disabled{opacity:.5}
+.auth-box h3{color:#20baff}#authMessage,#chatMessage{color:#20baff;overflow-wrap:anywhere}
+.muted{color:#a9bed5;font-size:13px}
+.profile-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#087cff;display:block;margin:8px auto}
+#messages{display:flex;flex-direction:column;gap:3px;min-height:100px}
+.chat-compose{position:sticky;bottom:67px;background:#061426;padding:8px 0}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1;min-width:0}
 .hidden{display:none!important}
-#authMessage,#profileMessage,#statusMessage{color:#20baff;overflow-wrap:anywhere}
-hr{border:0;border-top:1px solid #294866;margin:18px 0}
-.small-btn{background:#17466f;color:white;border:1px solid #2876ad;padding:8px 12px;border-radius:18px}
 </style>
 </head>
 <body>
-
 <header>
- <div class="logo">
-  <img src="File_0000000022a081f9beb3cd4ce655077f.png" alt="ZENVIA">
- </div>
- <div>
-  <h2>ZENVIA</h2>
-  <small>Kominike ak moun ou yo 💙</small>
- </div>
- <button class="header-btn" onclick="showPage('profile')">Pwofil</button>
+ <div class="logo"><img src="File_0000000022a081f9beb3cd4ce655077f.png" alt="ZENVIA"></div>
+ <div><h2>ZENVIA</h2><small>Toujou konekte 💙</small></div>
+ <button class="header-btn" onclick="showPage('auth')">Kont mwen</button>
 </header>
-
 <div class="tabs">
  <button class="tab active" onclick="showPage('chat',this)">Chat</button>
- <button class="tab" onclick="showPage('status',this)">Estati</button>
  <button class="tab" onclick="showPage('calls',this)">Apèl</button>
 </div>
-
 <main>
-
 <section id="auth" class="page">
  <div class="auth-box">
   <h3>Kreye kont ZENVIA</h3>
-  <p class="muted">Nimewo telefòn ou ap ede lòt moun jwenn ou. Pa gen SMS verifikasyon nan vèsyon sa a.</p>
-  <input id="newName" placeholder="Non ou">
-  <input id="newPhone" type="tel" placeholder="Nimewo telefòn, egzanp +509XXXXXXXX">
-  <input id="newEmail" type="email" placeholder="Imèl ou">
-  <input id="newPassword" type="password" placeholder="Modpas (omwen 6 karaktè)">
+  <input id="newName" placeholder="Non ou" autocomplete="name">
+  <input id="newEmail" type="email" placeholder="Imèl ou" autocomplete="email">
+  <input id="newPassword" type="password" placeholder="Modpas ou (omwen 6 karaktè)" autocomplete="new-password">
   <button class="action" onclick="register()">Kreye kont</button>
   <hr>
   <h3>Konekte</h3>
-  <input id="loginEmail" type="email" placeholder="Imèl ou">
-  <input id="loginPassword" type="password" placeholder="Modpas ou">
+  <input id="loginEmail" type="email" placeholder="Imèl ou" autocomplete="email">
+  <input id="loginPassword" type="password" placeholder="Modpas ou" autocomplete="current-password">
   <button class="action" onclick="login()">Konekte</button>
   <p id="authMessage"></p>
+  <button class="secondary" onclick="logout()">Dekonekte</button>
  </div>
 </section>
 
 <section id="chat" class="page active">
- <h3>Mesaj mwen yo</h3>
- <input id="searchContact" placeholder="🔎 Chèche moun pa non oswa nimewo..." oninput="searchContacts()">
- <div id="contactList">
-  <p class="muted">Konekte pou wè lòt moun ki gen kont ZENVIA.</p>
- </div>
-</section>
-
-<section id="conversation" class="page">
- <button class="small-btn" onclick="showPage('chat')">← Retounen</button>
- <h3 id="contactTitle">Konvèsasyon</h3>
- <p id="contactPhone" class="muted"></p>
- <div id="messages" class="card" style="min-height:180px;max-height:48vh;overflow:auto"></div>
- <textarea id="messageText" placeholder="Ekri mesaj ou..."></textarea>
- <div class="row">
-  <input id="messageImage" type="file" accept="image/*">
-  <button class="action" onclick="sendMessage()">Voye</button>
- </div>
- <p id="chatMessage" class="muted"></p>
-</section>
-
-<section id="status" class="page">
- <h3>Estati</h3>
- <div class="card">
-  <textarea id="statusText" placeholder="Kisa ou vle pataje?"></textarea>
-  <input id="statusImage" type="file" accept="image/*">
-  <button class="action" onclick="publishStatus()">Pibliye estati</button>
-  <p id="statusMessage"></p>
- </div>
- <div id="statusList"></div>
-</section>
-
-<section id="groups" class="page">
- <h3>Gwoup mwen yo</h3>
- <div class="card">
-  <input id="groupName" placeholder="Non nouvo gwoup la">
-  <button class="action" onclick="createGroup()">Kreye gwoup</button>
- </div>
- <div id="groupList"></div>
-</section>
-
-<section id="groupConversation" class="page">
- <button class="small-btn" onclick="showPage('groups')">← Retounen</button>
- <h3 id="groupTitle">Gwoup</h3>
- <div id="groupMessages" class="card" style="min-height:180px;max-height:48vh;overflow:auto"></div>
- <div class="row">
-  <input id="groupMessageText" placeholder="Ekri nan gwoup la...">
-  <button class="action" onclick="sendGroupMessage()">Voye</button>
- </div>
+ <input id="searchContact" placeholder="🔎 Chèche moun sou ZENVIA..." oninput="searchContacts()">
+ <p class="muted">Moun ki gen kont ZENVIA ap parèt isit la lè ou konekte.</p>
+ <div id="contactList"></div>
 </section>
 
 <section id="calls" class="page">
  <h3>Apèl</h3>
  <div class="card">
-  <p>📞 Apèl vwa ak videyo</p>
-  <p class="muted">Fonksyon apèl la poko aktive. Li bezwen yon sèvis apèl an tan reyèl.</p>
+  <p>📞 Apèl odyo/videyo reyèl poko konekte.</p>
+  <p class="muted">Sa mande yon sèvis apèl apa. Bouton sa a pa fè apèl reyèl pou kounye a.</p>
  </div>
+</section>
+
+<section id="groups" class="page">
+ <h3>Gwoup mwen yo</h3>
+ <div class="card">Fonksyon gwoup la ap bezwen tab ak règ bazdone apa.</div>
 </section>
 
 <section id="profile" class="page">
  <h3>Pwofil mwen</h3>
  <div class="card">
-  <div class="avatar" id="profileAvatar" style="width:82px;height:82px">👤</div>
+  <img id="profilePhoto" class="profile-photo" alt="Foto pwofil" src="">
+  <h2 id="profileName" style="text-align:center">Itilizatè ZENVIA</h2>
+  <p id="profileEmail" class="muted" style="text-align:center">Konekte ak imèl ou</p>
+  <label for="avatarFile">Chwazi foto pwofil</label>
   <input id="avatarFile" type="file" accept="image/*">
-  <input id="profileNameInput" placeholder="Non ou">
-  <input id="profilePhoneInput" type="tel" placeholder="Nimewo telefòn +509...">
-  <p id="profileEmail" class="muted"></p>
-  <button class="action" onclick="saveProfile()">Sove pwofil</button>
-  <p id="profileMessage"></p>
+  <button class="action" onclick="uploadAvatar()">Mete foto pwofil</button>
+  <p id="profileMessage" class="muted"></p>
  </div>
- <button class="action" onclick="logout()">Dekonekte</button>
+ <button class="action" onclick="showPage('auth')">Kont mwen</button>
 </section>
 
+<section id="conversation" class="page">
+ <button class="secondary" onclick="showPage('chat')">← Retounen</button>
+ <h3 id="contactName">Konvèsasyon</h3>
+ <div id="messages"></div>
+ <div class="chat-compose">
+  <input id="chatImage" type="file" accept="image/*">
+  <div class="row">
+   <input id="message" placeholder="Ekri mesaj ou..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button class="action" onclick="sendMessage()">Voye</button>
+  </div>
+  <p id="chatMessage" class="muted"></p>
+ </div>
+</section>
 </main>
-
 <nav>
  <button class="active" onclick="showPage('chat',null,this)"><span>💬</span>Chat</button>
  <button onclick="showPage('groups',null,this)"><span>👥</span>Gwoup</button>
- <button onclick="showPage('status',null,this)"><span>⭕</span>Estati</button>
  <button onclick="showPage('calls',null,this)"><span>📞</span>Apèl</button>
  <button onclick="showPage('profile',null,this)"><span>👤</span>Pwofil</button>
 </nav>
 
 <script>
-const SUPABASE_URL="https://uhnporhhezgmuuexxfzi.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_RU7ydrlOC2ZPyrJVpnFU3A_40GozuGu";
-const BUCKET="avatars";
+const SUPABASE_URL = "https://uhnporhhezgmuuexxfzi.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_v60DUVCcAc97j0x7F7Tl2Q_VyqxUCm";
 
-let db=null,dbInitError=null;
-let currentUser=null,currentProfile=null,activeContact=null,activeGroup=null,messageChannel=null,groupChannel=null;
+let db=null;
+let dbInitError=null;
 
-const $=id=>document.getElementById(id);
-
-try{
- if(!window.supabase || typeof window.supabase.createClient!=="function"){
-  throw new Error("Bibliyotèk koneksyon an pa chaje. Verifye entènèt la.");
- }
+try {
+ if(!window.supabase?.createClient) throw new Error('Supabase pa chaje. Verifye koneksyon entènèt la.');
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-}catch(e){
+} catch(e) {
  dbInitError=e;
+ console.error('ZENVIA Supabase init:',e);
 }
 
-function showPage(id,tab,navBtn){
- const target=$(id);
- if(!target)return;
+function requireDatabase(messageId){
+ if(db)return true;
+ setText(messageId,'Erè koneksyon: '+(dbInitError?.message||'Supabase pa disponib.'));
+ return false;
+}
 
+const MEDIA_BUCKET = "avatars";
+let currentUser = null;
+let currentContact = null;
+let messageChannel = null;
+
+function showPage(id,tab,nav){
+ const page=document.getElementById(id);
+ if(!page){console.error('Paj ZENVIA pa egziste:',id);return}
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- target.classList.add('active');
-
- document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-
+ page.classList.add('active');
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ document.querySelectorAll('nav button').forEach(t=>t.classList.remove('active'));
  if(tab)tab.classList.add('active');
- if(navBtn)navBtn.classList.add('active');
+ if(nav)nav.classList.add('active');
 }
 
-function say(id,msg){
- const el=$(id);
- if(el)el.textContent=msg;
+function setText(id,value){
+ const el=document.getElementById(id);
+ if(el)el.textContent=value||'';
 }
 
-async function uploadImage(file,folder){
- if(!file)return null;
-
- if(!db)throw new Error("Koneksyon Supabase la pa pare.");
- if(!file.type.startsWith('image/'))throw new Error('Chwazi yon foto.');
- if(file.size>5*1024*1024)throw new Error('Foto a dwe pi piti pase 5 MB.');
-
- const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');
- const path=currentUser.id+'/'+folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-
- const {error}=await db.storage.from(BUCKET).upload(path,file,{
-  upsert:false,
-  contentType:file.type
- });
-
- if(error)throw error;
-
- return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+function safeImage(url,alt='Foto'){
+ const img=document.createElement('img');
+ img.src=url;
+ img.alt=alt;
+ img.loading='lazy';
+ return img;
 }
 
 async function register(){
- if(!db){
-  say('authMessage','Koneksyon Supabase la pa pare: '+(dbInitError?.message||'Verifye entènèt la ak kle piblik la.'));
-  return;
- }
+ if(!requireDatabase('authMessage'))return;
 
- const name=$('newName').value.trim();
- const phone=$('newPhone').value.trim();
- const email=$('newEmail').value.trim();
- const password=$('newPassword').value;
+ const name=document.getElementById('newName').value.trim();
+ const email=document.getElementById('newEmail').value.trim();
+ const password=document.getElementById('newPassword').value;
+ const msg=document.getElementById('authMessage');
 
- if(!name||!phone||!email||!password){
-  say('authMessage','Tanpri ranpli tout chan yo.');
+ if(!name||!email||!password){
+  msg.textContent='Tanpri ranpli tout chan yo.';
   return;
  }
 
  if(password.length<6){
-  say('authMessage','Modpas la dwe gen omwen 6 karaktè.');
+  msg.textContent='Modpas la dwe gen omwen 6 karaktè.';
   return;
  }
 
- say('authMessage','Kreyasyon kont lan ap fèt...');
+ msg.textContent='Kreyasyon kont lan ap fèt...';
 
- try{
-  const {data,error}=await db.auth.signUp({
-   email,
-   password,
-   options:{
-    data:{
-     full_name:name,
-     phone_number:phone
-    }
-   }
-  });
-
-  if(error)throw error;
-
-  if(data.user){
-   if(data.session){
-    currentUser=data.user;
-    await saveProfileData(name,phone,null);
-    await loadApp();
-    say('authMessage','Kont ou kreye!');
-   }else{
-    say('authMessage','Kont la kreye. Verifye imèl ou, apre sa konekte. Non ak nimewo ou ap rete nan kont lan.');
-   }
-  }
- }catch(e){
-  say('authMessage','Erè: '+e.message);
- }
-}
-
-async function login(){
- if(!db){
-  say('authMessage','Koneksyon Supabase la pa pare: '+(dbInitError?.message||'Verifye entènèt la ak kle piblik la.'));
-  return;
- }
-
- const email=$('loginEmail').value.trim();
- const password=$('loginPassword').value;
-
- if(!email||!password){
-  say('authMessage','Antre imèl ak modpas ou.');
-  return;
- }
-
- say('authMessage','Koneksyon an ap fèt...');
-
- try{
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-
-  if(error)throw error;
-
-  currentUser=data.user;
-  await loadApp();
-  say('authMessage','Ou konekte avèk siksè!');
- }catch(e){
-  say('authMessage','Erè: '+e.message);
- }
-}
-
-async function logout(){
- if(!db)return;
-
- if(messageChannel)await db.removeChannel(messageChannel);
- if(groupChannel)await db.removeChannel(groupChannel);
-
- messageChannel=null;
- groupChannel=null;
-
- await db.auth.signOut();
- currentUser=null;
- currentProfile=null;
- activeContact=null;
- activeGroup=null;
-
- showPage('auth');
- say('authMessage','Ou dekonekte.');
-}
-
-async function saveProfileData(name,phone,avatar){
- const payload={
-  id:currentUser.id,
-  full_name:name,
-  phone_number:phone,
-  avatar_url:avatar
- };
-
- const {data,error}=await db.from('profiles').upsert(payload).select().single();
-
- if(error)throw error;
-
- currentProfile=data;
- return data;
-}
-
-async function saveProfile(){
- if(!currentUser){
-  showPage('auth');
-  return;
- }
-
- try{
-  let avatar=currentProfile?.avatar_url||null;
-  const file=$('avatarFile').files[0];
-
-  if(file)avatar=await uploadImage(file,'avatars');
-
-  const name=$('profileNameInput').value.trim();
-  const phone=$('profilePhoneInput').value.trim();
-
-  if(!name||!phone){
-   say('profileMessage','Mete non ou ak nimewo telefòn ou.');
-   return;
-  }
-
-  await saveProfileData(name,phone,avatar);
-  renderProfile();
-  say('profileMessage','Pwofil ou sove.');
-
- }catch(e){
-  say('profileMessage','Erè: '+e.message);
- }
-}
-
-function renderProfile(){
- if(!currentProfile)return;
-
- $('profileNameInput').value=currentProfile.full_name||'';
- $('profilePhoneInput').value=currentProfile.phone_number||'';
- $('profileEmail').textContent=currentUser.email||'';
-
- $('profileAvatar').innerHTML='';
-
- if(currentProfile.avatar_url){
-  const im=document.createElement('img');
-  im.src=currentProfile.avatar_url;
-  im.alt='Foto pwofil';
-  $('profileAvatar').appendChild(im);
- }else{
-  $('profileAvatar').textContent='👤';
- }
-}
-
-async function loadApp(){
- const {data,error}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
+ const {data,error}=await db.auth.signUp({
+  email,
+  password,
+  options:{data:{full_name:name}}
+ });
 
  if(error){
-  say('profileMessage','Erè pwofil: '+error.message);
-  return;
- }
-
- currentProfile=data;
-
- if(!currentProfile){
-  const meta=currentUser.user_metadata||{};
-
-  try{
-   await saveProfileData(
-    meta.full_name||'Itilizatè ZENVIA',
-    meta.phone_number||'',
-    null
-   );
-  }catch(e){
-   say('profileMessage','Pwofil la poko ka kreye: '+e.message);
-   return;
-  }
- }
-
- renderProfile();
- await loadContacts();
- await loadStatuses();
- await loadGroups();
- showPage('chat');
-}
-
-async function checkSession(){
- if(!db){
-  showPage('auth');
-  say('authMessage','Meni yo disponib, men koneksyon an pa pare: '+(dbInitError?.message||'Verifye entènèt la ak kle piblik la.'));
-  return;
- }
-
- const {data,error}=await db.auth.getSession();
-
- if(error){
-  showPage('auth');
-  say('authMessage','Erè koneksyon: '+error.message);
+  msg.textContent=error.message;
   return;
  }
 
  if(data.session){
-  currentUser=data.session.user;
-  await loadApp();
+  currentUser=data.user;
+  await loadProfile();
+  await loadContacts();
+  showPage('profile');
  }else{
-  showPage('auth');
+  msg.textContent='Kont la kreye. Verifye imèl ou si yo mande konfimasyon, apre sa konekte.';
+ }
+}
+
+async function login(){
+ if(!requireDatabase('authMessage'))return;
+
+ const email=document.getElementById('loginEmail').value.trim();
+ const password=document.getElementById('loginPassword').value;
+ const msg=document.getElementById('authMessage');
+
+ if(!email||!password){
+  msg.textContent='Antre imèl ak modpas ou.';
+  return;
+ }
+
+ msg.textContent='Koneksyon an ap fèt...';
+
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ currentUser=data.user;
+ msg.textContent='Ou konekte avèk siksè!';
+
+ await loadProfile();
+ await loadContacts();
+ showPage('profile');
+}
+
+async function logout(){
+ if(!requireDatabase('authMessage'))return;
+
+ const {error}=await db.auth.signOut();
+
+ if(error){
+  setText('authMessage',error.message);
+  return;
+ }
+
+ currentUser=null;
+ setText('profileName','Itilizatè ZENVIA');
+ setText('profileEmail','Ou pa konekte');
+ document.getElementById('profilePhoto').removeAttribute('src');
+ setText('authMessage','Ou dekonekte.');
+ showPage('auth');
+}
+
+async function loadProfile(){
+ if(!currentUser)return;
+
+ const name=currentUser.user_metadata?.full_name||'Itilizatè ZENVIA';
+
+ setText('profileName',name);
+ setText('profileEmail',currentUser.email||'');
+
+ const {data,error}=await db.from('profiles')
+  .select('full_name,avatar_url')
+  .eq('id',currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  setText('profileMessage','Erè pwofil: '+error.message);
+  return;
+ }
+
+ if(data){
+  setText('profileName',data.full_name||name);
+  if(data.avatar_url){
+   document.getElementById('profilePhoto').src=data.avatar_url;
+  }
+ }else{
+  const {error:insertError}=await db.from('profiles').upsert({
+   id:currentUser.id,
+   full_name:name
+  },{onConflict:'id'});
+
+  if(insertError){
+   setText('profileMessage','Erè kreye pwofil: '+insertError.message);
+  }
+ }
+}
+
+async function uploadFile(file,folder){
+ if(!currentUser)throw new Error('Konekte anvan ou voye foto.');
+ if(!file||!file.type.startsWith('image/'))throw new Error('Chwazi yon foto.');
+ if(file.size>5*1024*1024)throw new Error('Foto a dwe pi piti pase 5 MB.');
+
+ const ext=(file.name.split('.').pop()||'jpg')
+  .replace(/[^a-zA-Z0-9]/g,'').toLowerCase()||'jpg';
+
+ const path=currentUser.id+'/'+folder+'/'+Date.now()+'.'+ext;
+
+ const {error}=await db.storage.from(MEDIA_BUCKET).upload(
+  path,file,{upsert:true,contentType:file.type}
+ );
+
+ if(error)throw error;
+
+ const {data}=db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+ return data.publicUrl;
+}
+
+async function uploadAvatar(){
+ if(!requireDatabase('profileMessage'))return;
+
+ const file=document.getElementById('avatarFile').files[0];
+ const msg=document.getElementById('profileMessage');
+
+ try{
+  msg.textContent='Foto a ap telechaje...';
+
+  const url=await uploadFile(file,'avatar');
+  const name=currentUser.user_metadata?.full_name||'Itilizatè ZENVIA';
+
+  const {error}=await db.from('profiles').upsert({
+   id:currentUser.id,
+   full_name:name,
+   avatar_url:url
+  },{onConflict:'id'});
+
+  if(error)throw error;
+
+  document.getElementById('profilePhoto').src=url;
+  msg.textContent='Foto pwofil la mete avèk siksè!';
+
+ }catch(e){
+  msg.textContent='Erè: '+e.message;
  }
 }
 
 async function loadContacts(){
- if(!currentUser)return;
+ if(!requireDatabase('authMessage'))return;
+
+ const list=document.getElementById('contactList');
+ list.replaceChildren();
+
+ if(!currentUser){
+  list.textContent='Konekte pou chèche lòt itilizatè.';
+  return;
+ }
 
  const {data,error}=await db.from('profiles')
-  .select('id,full_name,phone_number,avatar_url')
+  .select('id,full_name,avatar_url')
   .neq('id',currentUser.id)
-  .order('full_name');
+  .order('full_name')
+  .limit(100);
 
  if(error){
-  $('contactList').textContent='Erè: '+error.message;
+  list.textContent='Erè chajman kontak: '+error.message;
   return;
  }
 
- $('contactList').innerHTML='';
-
- if(!data.length){
-  $('contactList').innerHTML='<p class="muted">Poko gen lòt moun. Envite zanmi ou kreye kont ZENVIA.</p>';
+ if(!data?.length){
+  list.textContent='Pa gen lòt itilizatè ki kreye kont ankò.';
   return;
  }
 
- data.forEach(p=>{
-  const el=document.createElement('div');
-  el.className='person';
-  el.dataset.search=((p.full_name||'')+' '+(p.phone_number||'')).toLowerCase();
+ data.forEach(user=>{
+  const item=document.createElement('div');
+  item.className='person';
+  item.dataset.name=(user.full_name||'').toLowerCase();
 
   const av=document.createElement('div');
   av.className='avatar';
 
-  if(p.avatar_url){
-   const im=document.createElement('img');
-   im.src=p.avatar_url;
-   av.appendChild(im);
+  if(user.avatar_url){
+   av.appendChild(safeImage(user.avatar_url));
   }else{
    av.textContent='👤';
   }
@@ -488,455 +393,180 @@ async function loadContacts(){
   info.className='info';
 
   const strong=document.createElement('strong');
-  strong.textContent=p.full_name||'Itilizatè ZENVIA';
+  strong.textContent=user.full_name||'Itilizatè ZENVIA';
 
-  const small=document.createElement('p');
-  small.textContent=p.phone_number||'Nimewo pa ajoute';
+  const p=document.createElement('p');
+  p.textContent='Peze pou kòmanse konvèsasyon';
 
-  info.append(strong,small);
-  el.append(av,info);
-  el.onclick=()=>openChat(p);
-
-  $('contactList').appendChild(el);
+  info.append(strong,p);
+  item.append(av,info);
+  item.onclick=()=>openChat(user);
+  list.appendChild(item);
  });
 }
 
 function searchContacts(){
- const s=$('searchContact').value.toLowerCase();
+ const term=document.getElementById('searchContact').value.toLowerCase();
 
  document.querySelectorAll('#contactList .person').forEach(p=>{
-  p.style.display=p.dataset.search.includes(s)?'flex':'none';
+  p.style.display=p.dataset.name.includes(term)?'flex':'none';
  });
 }
 
-async function openChat(person){
+async function openChat(user){
  if(!currentUser){
   showPage('auth');
+  setText('authMessage','Konekte pou voye mesaj.');
   return;
  }
 
- activeContact=person;
- $('contactTitle').textContent=person.full_name||'Konvèsasyon';
- $('contactPhone').textContent=person.phone_number||'';
- $('messages').innerHTML='';
+ currentContact=user;
+ setText('contactName',user.full_name||'Konvèsasyon');
+ document.getElementById('messages').replaceChildren();
+ setText('chatMessage','');
 
  showPage('conversation');
-
- if(messageChannel){
-  await db.removeChannel(messageChannel);
-  messageChannel=null;
- }
-
- const myId=String(currentUser.id);
- const otherId=String(person.id);
-
- messageChannel=db.channel(
-  'dm-'+[myId,otherId].sort().join('-')
- )
- .on('postgres_changes',{
-  event:'INSERT',
-  schema:'public',
-  table:'messages',
-  filter:'receiver_id=eq.'+myId
- },payload=>{
-  const m=payload.new;
-
-  if(
-   String(m.sender_id)===otherId &&
-   String(m.receiver_id)===myId
-  ){
-   appendMessage(m);
-  }
- })
- .on('postgres_changes',{
-  event:'INSERT',
-  schema:'public',
-  table:'messages',
-  filter:'receiver_id=eq.'+otherId
- },payload=>{
-  const m=payload.new;
-
-  if(
-   String(m.sender_id)===myId &&
-   String(m.receiver_id)===otherId
-  ){
-   appendMessage(m);
-  }
- })
- .subscribe(status=>{
-  console.log('ZENVIA Realtime:',status);
- });
-
  await loadMessages();
+ subscribeMessages();
 }
 
-function appendMessage(m){
- const box=$('messages');
+async function loadMessages(){
+ if(!currentContact)return;
 
- if(!box)return;
+ const {data,error}=await db.from('messages')
+  .select('*')
+  .or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+currentContact.id+'),and(sender_id.eq.'+currentContact.id+',receiver_id.eq.'+currentUser.id+')')
+  .order('created_at',{ascending:true})
+  .limit(100);
 
- if(m.id && box.querySelector('[data-message-id="'+m.id+'"]')){
+ if(error){
+  setText('chatMessage','Erè mesaj: '+error.message);
   return;
  }
 
- const el=document.createElement('div');
- el.className='bubble'+
-  (String(m.sender_id)===String(currentUser.id)?' mine':'');
+ const box=document.getElementById('messages');
+ box.replaceChildren();
 
- if(m.id)el.dataset.messageId=m.id;
+ (data||[]).forEach(renderMessage);
+ box.scrollTop=box.scrollHeight;
+}
+
+function renderMessage(m){
+ const bubble=document.createElement('div');
+
+ bubble.className='bubble'+
+  (m.sender_id===currentUser.id?' mine':'');
 
  if(m.content){
   const t=document.createElement('div');
   t.textContent=m.content;
-  el.appendChild(t);
+  bubble.appendChild(t);
  }
 
- if(m.image_url){
-  const im=document.createElement('img');
-  im.src=m.image_url;
-  im.alt='Foto mesaj';
-  el.appendChild(im);
+ const photoUrl=m.image||m.image_url;
+
+ if(photoUrl){
+  bubble.appendChild(safeImage(photoUrl,'Foto voye nan chat'));
  }
 
- box.appendChild(el);
- box.scrollTop=box.scrollHeight;
+ document.getElementById('messages').appendChild(bubble);
 }
 
-async function loadMessages(){
- if(!activeContact||!currentUser)return;
+function subscribeMessages(){
+ if(messageChannel)db.removeChannel(messageChannel);
 
- const myId=String(currentUser.id);
- const otherId=String(activeContact.id);
-
- const {data,error}=await db.from('messages')
-  .select('*')
-  .or(
-   'and(sender_id.eq.'+myId+',receiver_id.eq.'+otherId+'),and(sender_id.eq.'+otherId+',receiver_id.eq.'+myId+')'
-  )
-  .order('created_at',{ascending:true});
-
- if(error){
-  say('chatMessage','Erè mesaj: '+error.message);
-  return;
- }
-
- $('messages').innerHTML='';
- (data||[]).forEach(appendMessage);
-}
-
-/* FONKSYON VOYE MESAJ LA TE MANKE.
-   Kounye a li byen plase andedan fonksyon pa li. */
-async function sendMessage(){
- if(!activeContact||!currentUser)return;
-
- const content=$('messageText').value.trim();
- const file=$('messageImage').files[0];
-
- if(!content&&!file)return;
-
- say('chatMessage','Voye mesaj la...');
-
- try{
-  const image_url=file?await uploadImage(file,'messages'):null;
-
-  const {data,error}=await db.from('messages').insert({
-   sender_id:currentUser.id,
-   receiver_id:activeContact.id,
-   content:content||null,
-   image_url
-  }).select().single();
-
-  if(error)throw error;
-
-  if(!messageChannel)appendMessage(data);
-
-  $('messageText').value='';
-  $('messageImage').value='';
-  say('chatMessage','');
-
- }catch(e){
-  say('chatMessage','Erè: '+e.message);
- }
-}
-
-async function publishStatus(){
- if(!currentUser){
-  showPage('auth');
-  return;
- }
-
- const content=$('statusText').value.trim();
- const file=$('statusImage').files[0];
-
- if(!content&&!file){
-  say('statusMessage','Ekri yon estati oswa chwazi yon foto.');
-  return;
- }
-
- try{
-  const image_url=file?await uploadImage(file,'statuses'):null;
-
-  const {error}=await db.from('statuses').insert({
-   user_id:currentUser.id,
-   content: content || "",
-image_url: image_url || null
-
-  if(error)throw error;
-
-  $('statusText').value='';
-  $('statusImage').value='';
-  say('statusMessage','Estati pibliye!');
-  await loadStatuses();
-
- }catch(e){
-  say('statusMessage','Erè: '+e.message);
- }
-}
-
-async function loadStatuses(){
- if(!currentUser)return;
-
- const {data,error}=await db.from('statuses')
-  .select('id,user_id,content,image_url,created_at,profiles(full_name,avatar_url)')
-  .order('created_at',{ascending:false})
-  .limit(50);
-
- if(error){
-  $('statusList').textContent='Estati: '+error.message;
-  return;
- }
-
- $('statusList').innerHTML='';
-
- data.forEach(s=>{
-  const card=document.createElement('div');
-  card.className='card';
-
-  const title=document.createElement('strong');
-  title.textContent=s.profiles?.full_name||'Itilizatè ZENVIA';
-  card.appendChild(title);
-
-  if(s.content){
-   const p=document.createElement('p');
-   p.textContent=s.content;
-   card.appendChild(p);
-  }
-
-  if(s.image_url){
-   const im=document.createElement('img');
-   im.src=s.image_url;
-   im.style.cssText='max-width:100%;border-radius:12px';
-   card.appendChild(im);
-  }
-
-  const time=document.createElement('p');
-  time.className='muted';
-  time.textContent=new Date(s.created_at).toLocaleString();
-
-  card.appendChild(time);
-  $('statusList').appendChild(card);
- });
-
-
-if(!data.length){
-  $('statusList').textContent='Poko gen estati pou kounye a.';
- }
-}
-
-async function loadGroups(){
- if(!currentUser)return;
-
- const {data:members,error:memberError}=await db
-  .from('group_members')
-  .select('group_id')
-  .eq('user_id',currentUser.id);
-
- if(memberError){
-  $('groupList').textContent='Erè gwoup: '+memberError.message;
-  return;
- }
-
- $('groupList').innerHTML='';
-
- const ids=(members||[]).map(m=>m.group_id);
-
- if(!ids.length){
-  $('groupList').textContent='Ou poko nan okenn gwoup.';
-  return;
- }
-
- const {data:groups,error}=await db
-  .from('groups')
-  .select('*')
-  .in('id',ids);
-
- if(error){
-  $('groupList').textContent='Erè: '+error.message;
-  return;
- }
-
- groups.forEach(g=>{
-  const el=document.createElement('div');
-  el.className='person';
-
-  const info=document.createElement('div');
-  info.className='info';
-
-  const name=document.createElement('strong');
-  name.textContent=g.name||'Gwoup ZENVIA';
-
-  info.appendChild(name);
-  el.textContent='👥 ';
-  el.appendChild(info);
-  el.onclick=()=>openGroup(g);
-
-  $('groupList').appendChild(el);
- });
-}
-
-async function createGroup(){
- if(!currentUser){
-  showPage('auth');
-  return;
- }
-
- const name=$('groupName').value.trim();
-
- if(!name){
-  alert('Antre non gwoup la.');
-  return;
- }
-
- try{
-  const {data:group,error}=await db
-   .from('groups')
-   .insert({
-    name:name,
-    created_by:currentUser.id
-   })
-   .select()
-   .single();
-
-  if(error)throw error;
-
-  const {error:memberError}=await db
-   .from('group_members')
-   .insert({
-    group_id:group.id,
-    user_id:currentUser.id
-   });
-
-  if(memberError)throw memberError;
-
-  $('groupName').value='';
-  await loadGroups();
-  alert('Gwoup la kreye!');
-
- }catch(e){
-  alert('Erè gwoup: '+e.message);
- }
-}
-
-async function openGroup(group){
- activeGroup=group;
- $('groupTitle').textContent=group.name||'Gwoup';
- $('groupMessages').innerHTML='';
- showPage('groupConversation');
-
- if(groupChannel){
-  await db.removeChannel(groupChannel);
-  groupChannel=null;
- }
-
- groupChannel=db.channel('group-'+group.id)
+ messageChannel=db.channel(
+  'chat-'+[currentUser.id,currentContact.id].sort().join('-')
+ )
  .on('postgres_changes',{
   event:'INSERT',
   schema:'public',
-  table:'group_messages',
-  filter:'group_id=eq.'+group.id
+  table:'messages'
  },payload=>{
-  appendGroupMessage(payload.new);
- })
- .subscribe();
+  const m=payload.new;
 
- await loadGroupMessages();
+  if(
+   (m.sender_id===currentUser.id&&m.receiver_id===currentContact.id)||
+   (m.sender_id===currentContact.id&&m.receiver_id===currentUser.id)
+  ){
+   renderMessage(m);
+  }
+ }).subscribe();
 }
 
-function appendGroupMessage(m){
- const box=$('groupMessages');
- if(!box)return;
+async function sendMessage(){
+ if(!requireDatabase('chatMessage'))return;
+ if(!currentContact||!currentUser)return;
 
- if(m.id && box.querySelector('[data-message-id="'+m.id+'"]'))return;
+ const input=document.getElementById('message');
+ const fileInput=document.getElementById('chatImage');
 
- const el=document.createElement('div');
- el.className='bubble'+
-  (String(m.user_id)===String(currentUser.id)?' mine':'');
+ const content=input.value.trim();
+ const file=fileInput.files[0];
+ const msg=document.getElementById('chatMessage');
 
- if(m.id)el.dataset.messageId=m.id;
-
- const t=document.createElement('div');
- t.textContent=m.content||'';
- el.appendChild(t);
-
- box.appendChild(el);
- box.scrollTop=box.scrollHeight;
-}
-
-async function loadGroupMessages(){
- if(!activeGroup)return;
-
- const {data,error}=await db
-  .from('group_messages')
-  .select('*')
-  .eq('group_id',activeGroup.id)
-  .order('created_at',{ascending:true});
-
- if(error){
-  $('groupMessages').textContent='Erè: '+error.message;
-  return;
- }
-
- $('groupMessages').innerHTML='';
- (data||[]).forEach(appendGroupMessage);
-}
-
-async function sendGroupMessage(){
- if(!currentUser||!activeGroup)return;
-
- const content=$('groupMessageText').value.trim();
- if(!content)return;
+ if(!content&&!file)return;
 
  try{
-  const {data,error}=await db
-   .from('group_messages')
-   .insert({
-    group_id:activeGroup.id,
-    user_id:currentUser.id,
-    content:content
-   })
-   .select()
-   .single();
+  msg.textContent='Mesaj la ap voye...';
+
+  let image_url=null;
+
+  if(file){
+   image_url=await uploadFile(file,'chat');
+  }
+
+  const {error}=await db.from('messages').insert({
+   sender_id:currentUser.id,
+   receiver_id:currentContact.id,
+   content:content||'',
+   image:image_url
+  });
 
   if(error)throw error;
 
-  appendGroupMessage(data);
-  $('groupMessageText').value='';
+  input.value='';
+  fileInput.value='';
+  msg.textContent='';
 
  }catch(e){
-  alert('Erè mesaj gwoup: '+e.message);
+  msg.textContent='Erè: '+e.message;
  }
 }
 
-function startZenvia(){
- checkSession();
+async function checkSession(){
+ if(!db)return;
 
- if('serviceWorker' in navigator){
+ const {data}=await db.auth.getSession();
+
+ if(data.session){
+  currentUser=data.session.user;
+  await loadProfile();
+  await loadContacts();
+ }
+}
+
+if(db){
+ db.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+
+  if(currentUser){
+   setTimeout(async()=>{
+    await loadProfile();
+    await loadContacts();
+   },0);
+  }
+ });
+}
+
+checkSession();
+
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
   navigator.serviceWorker.register('./service-worker.js')
-   .catch(e=>console.log('Service worker:',e));
- }
+   .catch(e=>console.log('Service Worker:',e));
+ });
 }
-
-startZenvia();
 </script>
 </body>
 </html>

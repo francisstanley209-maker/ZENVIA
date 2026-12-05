@@ -639,95 +639,82 @@ async function loadStatuses(){
   if(profile.avatar_url)avatar.appendChild(safeImage(profile.avatar_url));
   else avatar.textContent='👤';
 
-    const name=document.createElement('strong');
+      const name=document.createElement('strong');
   name.textContent=profile.full_name||'Itilizatè ZENVIA';
 
-  const date=document.createElement('small');
+  const date=document.createElement('div');
   date.className='status-time';
   date.textContent=new Date(status.created_at).toLocaleString('ht-HT');
 
-  head.appendChild(avatar);
-  head.appendChild(name);
-  head.appendChild(date);
+  head.append(avatar,name);
   item.appendChild(head);
 
   if(status.content){
-    const content=document.createElement('p');
-    content.className='status-content';
-    content.textContent=status.content;
-    item.appendChild(content);
+   const content=document.createElement('p');
+   content.className='status-content';
+   content.textContent=status.content;
+   item.appendChild(content);
   }
 
   if(status.image_url){
-    const photo=safeImage(status.image_url);
-    photo.className='status-photo';
-    item.appendChild(photo);
+   const photo=safeImage(status.image_url,'Foto estati');
+   photo.className='status-photo';
+   item.appendChild(photo);
   }
+
+  item.appendChild(date);
 
   if(status.user_id===currentUser.id){
-    const del=document.createElement('button');
-    del.className='status-delete';
-    del.textContent='Efase';
-    del.onclick=()=>deleteStatus(status.id);
-    item.appendChild(del);
+   const del=document.createElement('button');
+   del.className='status-delete';
+   del.textContent='Efase';
+   del.onclick=()=>deleteStatus(status.id);
+   item.appendChild(del);
   }
 
-  statusList.appendChild(item);
-});
+  list.appendChild(item);
+ });
 }
 
 async function deleteStatus(id){
-  if(!currentUser)return;
+ if(!requireDatabase('statusMessage'))return;
 
-  const {error}=await db
-    .from('statuses')
-    .delete()
-    .eq('id',id)
-    .eq('user_id',currentUser.id);
+ const {error}=await db.from('statuses')
+  .delete()
+  .eq('id',id)
+  .eq('user_id',currentUser.id);
 
-  if(error){
-    alert('Erè lè nap efase estati: '+error.message);
-    return;
-  }
+ if(error){
+  setText('statusMessage','Erè efase estati: '+error.message);
+  return;
+ }
 
-  loadStatuses();
+ setText('statusMessage','Estati a efase.');
+ await loadStatuses();
 }
 
-async function publishStatus(){
-  if(!currentUser){
-    alert('Konekte anvan ou pibliye estati.');
-    return;
-  }
+/* RETABLI KONEKSYON LÈ APP LA OUVRI */
 
-  const content=document.getElementById('statusText').value.trim();
-  const file=document.getElementById('statusImage').files[0];
-  let image_url=null;
+async function initZenvia(){
+ if(!db)return;
 
-  if(!content && !file){
-    alert('Ekri yon mesaj oswa chwazi yon foto.');
-    return;
-  }
+ const {data,error}=await db.auth.getSession();
 
-  if(file){
-    image_url=await uploadFile(file,'statuses');
-    if(!image_url)return;
-  }
+ if(error){
+  console.error('Erè sesyon:',error.message);
+  return;
+ }
 
-  const {error}=await db.from('statuses').insert({
-    user_id:currentUser.id,
-    content:content||'',
-    image_url:image_url
-  });
-
-  if(error){
-    alert('Erè lè nap pibliye estati: '+error.message);
-    return;
-  }
-
-  document.getElementById('statusText').value='';
-  document.getElementById('statusImage').value='';
-  loadStatuses();
+ if(data.session){
+  currentUser=data.session.user;
+  await loadProfile();
+  await loadContacts();
+ }
 }
 
-document.getElementById('publishStatusBtn')?.addEventListener('click',publishStatus);
-document.getElementById('refreshStatusesBtn')?.addEventListener('click',loadStatuses);
+initZenvia();
+
+/* FIN ZENVIA */
+</script>
+</body>
+</html>

@@ -8,54 +8,77 @@
 <meta name="theme-color" content="#087cff">
 <link rel="manifest" href="manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#061426;color:white;font-family:Arial,sans-serif}
 header{padding:14px;background:#09213e;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
-.logo img,.avatar-img{width:46px;height:46px;object-fit:cover;border-radius:50%;background:#087cff}
-h2{margin:0;color:#20baff}header small{color:#a8c6e8}
+.logo img{width:46px;height:46px;object-fit:cover;border-radius:50%;background:#087cff}
+h2{margin:0;color:#20baff}
+header small{color:#a8c6e8}
 .header-btn{margin-left:auto;background:#087cff;color:white;padding:10px 13px;border-radius:20px}
 .tabs{display:flex;justify-content:space-around;padding:10px 5px;background:#0b203b}
 button{border:0;cursor:pointer}
 .tab{background:transparent;color:#b7cce4;font-size:15px;padding:10px}
 .tab.active{color:#19baff;border-bottom:3px solid #19baff}
 main{padding:10px 10px 90px;max-width:760px;margin:auto}
-.page{display:none}.page.active{display:block}
+.page{display:none}
+.page.active{display:block}
 .person{display:flex;align-items:center;padding:13px 8px;border-bottom:1px solid #203957;gap:13px;cursor:pointer}
 .avatar{width:49px;height:49px;flex:0 0 49px;border-radius:50%;background:#087cff;display:grid;place-items:center;font-size:22px;overflow:hidden}
-.info{flex:1;min-width:0}.info strong{font-size:16px}.info p{margin:6px 0 0;color:#a9bed5;font-size:13px;overflow-wrap:anywhere}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.info strong{font-size:16px}
+.info p{margin:6px 0 0;color:#a9bed5;font-size:13px;overflow-wrap:anywhere}
 .time{color:#17baff;font-size:12px}
 .card,.auth-box{background:#102b4b;border:1px solid #1769b7;border-radius:15px;padding:16px;margin:12px 0}
 .action{background:#087cff;color:white;border-radius:25px;padding:12px 18px;margin:5px 0}
 .secondary{background:#23415f;color:white;border-radius:25px;padding:11px 16px;margin:5px 0}
-input{background:#102b4b;color:white;border:1px solid #2372b5;border-radius:25px;padding:13px;width:100%;margin:8px 0}
+input,textarea{background:#102b4b;color:white;border:1px solid #2372b5;border-radius:25px;padding:13px;width:100%;margin:8px 0;font-family:Arial}
+textarea{min-height:85px;resize:vertical;border-radius:12px}
 input[type=file]{border-radius:12px;padding:10px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#091c35;display:flex;justify-content:space-around;padding:10px 2px;border-top:1px solid #1b4168;z-index:3}
 nav button{background:none;color:#a9bed5;font-size:12px}
-nav button.active{color:#18baff}nav span{display:block;font-size:20px;margin-bottom:4px}
+nav button.active{color:#18baff}
+nav span{display:block;font-size:20px;margin-bottom:4px}
 .bubble{background:#0d5592;padding:11px 13px;border-radius:14px;margin:9px 0;max-width:88%;overflow-wrap:anywhere}
 .bubble.mine{background:#087044;margin-left:auto}
 .bubble img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:7px}
-.auth-box h3{color:#20baff}#authMessage,#chatMessage{color:#20baff;overflow-wrap:anywhere}
+.auth-box h3{color:#20baff}
+#authMessage,#chatMessage{color:#20baff;overflow-wrap:anywhere}
 .muted{color:#a9bed5;font-size:13px}
 .profile-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#087cff;display:block;margin:8px auto}
 #messages{display:flex;flex-direction:column;gap:3px;min-height:100px}
 .chat-compose{position:sticky;bottom:67px;background:#061426;padding:8px 0}
-.row{display:flex;gap:8px;align-items:center}.row input{flex:1;min-width:0}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0}
 .hidden{display:none!important}
+.status-item{background:#102b4b;border:1px solid #1769b7;border-radius:15px;padding:13px;margin:12px 0}
+.status-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.status-photo{width:100%;max-height:350px;object-fit:contain;border-radius:12px;margin-top:10px;background:#061426}
+.status-content{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.status-time{font-size:12px;color:#a9bed5;margin-top:8px}
+.status-delete{background:#713333;color:white;border-radius:20px;padding:8px 12px;margin-top:8px}
 </style>
 </head>
+
 <body>
 <header>
- <div class="logo"><img src="File_0000000022a081f9beb3cd4ce655077f.png" alt="ZENVIA"></div>
+ <div class="logo">
+  <img src="File_0000000022a081f9beb3cd4ce655077f.png" alt="ZENVIA">
+ </div>
  <div><h2>ZENVIA</h2><small>Toujou konekte 💙</small></div>
  <button class="header-btn" onclick="showPage('auth')">Kont mwen</button>
 </header>
+
 <div class="tabs">
  <button class="tab active" onclick="showPage('chat',this)">Chat</button>
+ <button class="tab" onclick="showPage('statuses',this)">Estati</button>
  <button class="tab" onclick="showPage('calls',this)">Apèl</button>
 </div>
+
 <main>
+
 <section id="auth" class="page">
  <div class="auth-box">
   <h3>Kreye kont ZENVIA</h3>
@@ -79,6 +102,23 @@ nav button.active{color:#18baff}nav span{display:block;font-size:20px;margin-bot
  <div id="contactList"></div>
 </section>
 
+<section id="statuses" class="page">
+ <h3>Estati ZENVIA</h3>
+
+ <div class="card">
+  <h3>➕ Ajoute estati mwen</h3>
+  <textarea id="statusContent" placeholder="Kisa ou vle pataje?"></textarea>
+  <label for="statusImage" class="muted">Ajoute yon foto (si ou vle)</label>
+  <input id="statusImage" type="file" accept="image/*">
+  <button class="action" onclick="publishStatus()">Pibliye estati</button>
+  <p id="statusMessage" class="muted"></p>
+ </div>
+
+ <h3>Estati zanmi mwen yo</h3>
+ <button class="secondary" onclick="loadStatuses()">🔄 Rafrechi estati</button>
+ <div id="statusList"></div>
+</section>
+
 <section id="calls" class="page">
  <h3>Apèl</h3>
  <div class="card">
@@ -95,7 +135,7 @@ nav button.active{color:#18baff}nav span{display:block;font-size:20px;margin-bot
 <section id="profile" class="page">
  <h3>Pwofil mwen</h3>
  <div class="card">
-  <img id="profilePhoto" class="profile-photo" alt="Foto pwofil" src="">
+  <img id="profilePhoto" class="profile-photo" alt="Foto pwofil">
   <h2 id="profileName" style="text-align:center">Itilizatè ZENVIA</h2>
   <p id="profileEmail" class="muted" style="text-align:center">Konekte ak imèl ou</p>
   <label for="avatarFile">Chwazi foto pwofil</label>
@@ -119,10 +159,13 @@ nav button.active{color:#18baff}nav span{display:block;font-size:20px;margin-bot
   <p id="chatMessage" class="muted"></p>
  </div>
 </section>
+
 </main>
+
 <nav>
  <button class="active" onclick="showPage('chat',null,this)"><span>💬</span>Chat</button>
  <button onclick="showPage('groups',null,this)"><span>👥</span>Gwoup</button>
+ <button onclick="showPage('statuses',null,this)"><span>🟢</span>Mizajou</button>
  <button onclick="showPage('calls',null,this)"><span>📞</span>Apèl</button>
  <button onclick="showPage('profile',null,this)"><span>👤</span>Pwofil</button>
 </nav>
@@ -134,39 +177,45 @@ const SUPABASE_ANON_KEY = "sb_publishable_v60DUVCcAc97j0x7F7Tl2Q_VyqxUCm";
 let db=null;
 let dbInitError=null;
 
-try {
- if(!window.supabase?.createClient) throw new Error('Supabase pa chaje. Verifye koneksyon entènèt la.');
+try{
+ if(!window.supabase?.createClient)throw new Error('Supabase pa chaje. Verifye entènèt la.');
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-} catch(e) {
+}catch(e){
  dbInitError=e;
- console.error('ZENVIA Supabase init:',e);
-}
-
-function requireDatabase(messageId){
- if(db)return true;
- setText(messageId,'Erè koneksyon: '+(dbInitError?.message||'Supabase pa disponib.'));
- return false;
-}
-
-const MEDIA_BUCKET = "avatars";
-let currentUser = null;
-let currentContact = null;
-let messageChannel = null;
-
-function showPage(id,tab,nav){
- const page=document.getElementById(id);
- if(!page){console.error('Paj ZENVIA pa egziste:',id);return}
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- page.classList.add('active');
- document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
- document.querySelectorAll('nav button').forEach(t=>t.classList.remove('active'));
- if(tab)tab.classList.add('active');
- if(nav)nav.classList.add('active');
+ console.error(e);
 }
 
 function setText(id,value){
  const el=document.getElementById(id);
  if(el)el.textContent=value||'';
+}
+
+function requireDatabase(id){
+ if(db)return true;
+ setText(id,'Erè koneksyon: '+(dbInitError?.message||'Supabase pa disponib.'));
+ return false;
+}
+
+const MEDIA_BUCKET="avatars";
+let currentUser=null;
+let currentContact=null;
+let messageChannel=null;
+
+function showPage(id,tab,nav){
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ page.classList.add('active');
+
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ document.querySelectorAll('nav button').forEach(t=>t.classList.remove('active'));
+
+ if(tab)tab.classList.add('active');
+ if(nav)nav.classList.add('active');
+
+ if(id==='statuses')loadStatuses();
+ if(id==='chat'&&currentUser)loadContacts();
 }
 
 function safeImage(url,alt='Foto'){
@@ -189,7 +238,6 @@ async function register(){
   msg.textContent='Tanpri ranpli tout chan yo.';
   return;
  }
-
  if(password.length<6){
   msg.textContent='Modpas la dwe gen omwen 6 karaktè.';
   return;
@@ -198,15 +246,11 @@ async function register(){
  msg.textContent='Kreyasyon kont lan ap fèt...';
 
  const {data,error}=await db.auth.signUp({
-  email,
-  password,
+  email,password,
   options:{data:{full_name:name}}
  });
 
- if(error){
-  msg.textContent=error.message;
-  return;
- }
+ if(error){msg.textContent=error.message;return;}
 
  if(data.session){
   currentUser=data.user;
@@ -233,11 +277,7 @@ async function login(){
  msg.textContent='Koneksyon an ap fèt...';
 
  const {data,error}=await db.auth.signInWithPassword({email,password});
-
- if(error){
-  msg.textContent=error.message;
-  return;
- }
+ if(error){msg.textContent=error.message;return;}
 
  currentUser=data.user;
  msg.textContent='Ou konekte avèk siksè!';
@@ -251,13 +291,16 @@ async function logout(){
  if(!requireDatabase('authMessage'))return;
 
  const {error}=await db.auth.signOut();
-
- if(error){
-  setText('authMessage',error.message);
-  return;
- }
+ if(error){setText('authMessage',error.message);return;}
 
  currentUser=null;
+ currentContact=null;
+
+ if(messageChannel){
+  await db.removeChannel(messageChannel);
+  messageChannel=null;
+ }
+
  setText('profileName','Itilizatè ZENVIA');
  setText('profileEmail','Ou pa konekte');
  document.getElementById('profilePhoto').removeAttribute('src');
@@ -269,7 +312,6 @@ async function loadProfile(){
  if(!currentUser)return;
 
  const name=currentUser.user_metadata?.full_name||'Itilizatè ZENVIA';
-
  setText('profileName',name);
  setText('profileEmail',currentUser.email||'');
 
@@ -285,18 +327,14 @@ async function loadProfile(){
 
  if(data){
   setText('profileName',data.full_name||name);
-  if(data.avatar_url){
-   document.getElementById('profilePhoto').src=data.avatar_url;
-  }
+  if(data.avatar_url)document.getElementById('profilePhoto').src=data.avatar_url;
  }else{
   const {error:insertError}=await db.from('profiles').upsert({
    id:currentUser.id,
    full_name:name
   },{onConflict:'id'});
 
-  if(insertError){
-   setText('profileMessage','Erè kreye pwofil: '+insertError.message);
-  }
+  if(insertError)setText('profileMessage','Erè kreye pwofil: '+insertError.message);
  }
 }
 
@@ -328,7 +366,6 @@ async function uploadAvatar(){
 
  try{
   msg.textContent='Foto a ap telechaje...';
-
   const url=await uploadFile(file,'avatar');
   const name=currentUser.user_metadata?.full_name||'Itilizatè ZENVIA';
 
@@ -342,14 +379,13 @@ async function uploadAvatar(){
 
   document.getElementById('profilePhoto').src=url;
   msg.textContent='Foto pwofil la mete avèk siksè!';
-
  }catch(e){
   msg.textContent='Erè: '+e.message;
  }
 }
 
 async function loadContacts(){
- if(!requireDatabase('authMessage'))return;
+ if(!db)return;
 
  const list=document.getElementById('contactList');
  list.replaceChildren();
@@ -365,10 +401,7 @@ async function loadContacts(){
   .order('full_name')
   .limit(100);
 
- if(error){
-  list.textContent='Erè chajman kontak: '+error.message;
-  return;
- }
+ if(error){list.textContent='Erè chajman kontak: '+error.message;return;}
 
  if(!data?.length){
   list.textContent='Pa gen lòt itilizatè ki kreye kont ankò.';
@@ -383,11 +416,8 @@ async function loadContacts(){
   const av=document.createElement('div');
   av.className='avatar';
 
-  if(user.avatar_url){
-   av.appendChild(safeImage(user.avatar_url));
-  }else{
-   av.textContent='👤';
-  }
+  if(user.avatar_url)av.appendChild(safeImage(user.avatar_url));
+  else av.textContent='👤';
 
   const info=document.createElement('div');
   info.className='info';
@@ -407,7 +437,6 @@ async function loadContacts(){
 
 function searchContacts(){
  const term=document.getElementById('searchContact').value.toLowerCase();
-
  document.querySelectorAll('#contactList .person').forEach(p=>{
   p.style.display=p.dataset.name.includes(term)?'flex':'none';
  });
@@ -431,7 +460,7 @@ async function openChat(user){
 }
 
 async function loadMessages(){
- if(!currentContact)return;
+ if(!currentContact||!currentUser)return;
 
  const {data,error}=await db.from('messages')
   .select('*')
@@ -439,23 +468,17 @@ async function loadMessages(){
   .order('created_at',{ascending:true})
   .limit(100);
 
- if(error){
-  setText('chatMessage','Erè mesaj: '+error.message);
-  return;
- }
+ if(error){setText('chatMessage','Erè mesaj: '+error.message);return;}
 
  const box=document.getElementById('messages');
  box.replaceChildren();
-
  (data||[]).forEach(renderMessage);
  box.scrollTop=box.scrollHeight;
 }
 
 function renderMessage(m){
  const bubble=document.createElement('div');
-
- bubble.className='bubble'+
-  (m.sender_id===currentUser.id?' mine':'');
+ bubble.className='bubble'+(m.sender_id===currentUser.id?' mine':'');
 
  if(m.content){
   const t=document.createElement('div');
@@ -464,10 +487,7 @@ function renderMessage(m){
  }
 
  const photoUrl=m.image||m.image_url;
-
- if(photoUrl){
-  bubble.appendChild(safeImage(photoUrl,'Foto voye nan chat'));
- }
+ if(photoUrl)bubble.appendChild(safeImage(photoUrl,'Foto voye nan chat'));
 
  document.getElementById('messages').appendChild(bubble);
 }
@@ -475,22 +495,15 @@ function renderMessage(m){
 function subscribeMessages(){
  if(messageChannel)db.removeChannel(messageChannel);
 
- messageChannel=db.channel(
-  'chat-'+[currentUser.id,currentContact.id].sort().join('-')
- )
+ messageChannel=db.channel('chat-'+[currentUser.id,currentContact.id].sort().join('-'))
  .on('postgres_changes',{
-  event:'INSERT',
-  schema:'public',
-  table:'messages'
+  event:'INSERT',schema:'public',table:'messages'
  },payload=>{
   const m=payload.new;
-
   if(
    (m.sender_id===currentUser.id&&m.receiver_id===currentContact.id)||
    (m.sender_id===currentContact.id&&m.receiver_id===currentUser.id)
-  ){
-   renderMessage(m);
-  }
+  )renderMessage(m);
  }).subscribe();
 }
 
@@ -500,7 +513,6 @@ async function sendMessage(){
 
  const input=document.getElementById('message');
  const fileInput=document.getElementById('chatImage');
-
  const content=input.value.trim();
  const file=fileInput.files[0];
  const msg=document.getElementById('chatMessage');
@@ -509,12 +521,9 @@ async function sendMessage(){
 
  try{
   msg.textContent='Mesaj la ap voye...';
-
   let image_url=null;
 
-  if(file){
-   image_url=await uploadFile(file,'chat');
-  }
+  if(file)image_url=await uploadFile(file,'chat');
 
   const {error}=await db.from('messages').insert({
    sender_id:currentUser.id,
@@ -528,45 +537,106 @@ async function sendMessage(){
   input.value='';
   fileInput.value='';
   msg.textContent='';
-
  }catch(e){
   msg.textContent='Erè: '+e.message;
  }
 }
 
-async function checkSession(){
- if(!db)return;
+/* FONKSYON ESTATI */
 
- const {data}=await db.auth.getSession();
+async function publishStatus(){
+ if(!requireDatabase('statusMessage'))return;
 
- if(data.session){
-  currentUser=data.session.user;
-  await loadProfile();
-  await loadContacts();
+ if(!currentUser){
+  setText('statusMessage','Konekte pou pibliye estati.');
+  return;
+ }
+
+ const content=document.getElementById('statusContent').value.trim();
+ const file=document.getElementById('statusImage').files[0];
+ const msg=document.getElementById('statusMessage');
+
+ if(!content&&!file){
+  msg.textContent='Ekri yon tèks oswa chwazi yon foto.';
+  return;
+ }
+
+ try{
+  msg.textContent='Estati a ap pibliye...';
+
+  let image_url=null;
+  if(file)image_url=await uploadFile(file,'statuses');
+
+  const {error}=await db.from('statuses').insert({
+   user_id:currentUser.id,
+   content:content||'',
+   image_url:image_url
+  });
+
+  if(error)throw error;
+
+  document.getElementById('statusContent').value='';
+  document.getElementById('statusImage').value='';
+  msg.textContent='Estati ou pibliye avèk siksè!';
+  await loadStatuses();
+
+ }catch(e){
+  msg.textContent='Erè estati: '+e.message;
  }
 }
 
-if(db){
- db.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user||null;
+async function loadStatuses(){
+ const list=document.getElementById('statusList');
+ if(!list)return;
 
-  if(currentUser){
-   setTimeout(async()=>{
-    await loadProfile();
-    await loadContacts();
-   },0);
-  }
- });
-}
+ list.replaceChildren();
 
-checkSession();
+ if(!currentUser){
+  list.textContent='Konekte pou wè estati yo.';
+  return;
+ }
 
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./service-worker.js')
-   .catch(e=>console.log('Service Worker:',e));
- });
-}
-</script>
-</body>
-</html>
+ const {data:statuses,error}=await db.from('statuses')
+  .select('id,user_id,content,image_url,created_at')
+  .gt('created_at',new Date(Date.now()-24*60*60*1000).toISOString())
+  .order('created_at',{ascending:false});
+
+ if(error){
+  list.textContent='Erè chajman estati: '+error.message;
+  return;
+ }
+
+ if(!statuses?.length){
+  list.textContent='Pa gen estati pou kounye a.';
+  return;
+ }
+
+ const ids=[...new Set(statuses.map(s=>s.user_id))];
+
+ const {data:profiles,error:profileError}=await db.from('profiles')
+  .select('id,full_name,avatar_url')
+  .in('id',ids);
+
+ if(profileError){
+  list.textContent='Erè chajman pwofil: '+profileError.message;
+  return;
+ }
+
+ const profileMap={};
+ (profiles||[]).forEach(p=>profileMap[p.id]=p);
+
+ statuses.forEach(status=>{
+  const profile=profileMap[status.user_id]||{};
+  const item=document.createElement('div');
+  item.className='status-item';
+
+  const head=document.createElement('div');
+  head.className='status-head';
+
+  const avatar=document.createElement('div');
+  avatar.className='avatar';
+
+  if(profile.avatar_url)avatar.appendChild(safeImage(profile.avatar_url));
+  else avatar.textContent='👤';
+
+  const name=document.createElement('st

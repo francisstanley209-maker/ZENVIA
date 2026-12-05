@@ -583,6 +583,7 @@ function appendMessage(m){
  box.scrollTop=box.scrollHeight;
 }
 
+
 async function loadMessages(){
  if(!activeContact||!currentUser)return;
 
@@ -605,25 +606,6 @@ async function loadMessages(){
  (data||[]).forEach(appendMessage);
 }
 
- const other=activeContact.id;
-
- const {data,error}=await db.from('messages')
-  .select('*')
-  .or(
-   'and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+other+'),and(sender_id.eq.'+other+',receiver_id.eq.'+currentUser.id+')'
-  )
-  .order('created_at');
-
- if(error){
-  say('chatMessage','Erè mesaj: '+error.message);
-  return;
- }
-
- $('messages').innerHTML='';
- data.forEach(appendMessage);
-}
-
-async function sendMessage(){
  if(!activeContact)return;
 
  const content=$('messageText').value.trim();

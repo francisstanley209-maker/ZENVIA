@@ -486,6 +486,7 @@ function searchContacts(){
  });
 }
 
+
 async function openChat(person){
  if(!currentUser){
   showPage('auth');
@@ -498,30 +499,72 @@ async function openChat(person){
  $('messages').innerHTML='';
 
  showPage('conversation');
+
+ // Retire ansyen abònman an
+ if(messageChannel){
+  await db.removeChannel(messageChannel);
+  messageChannel=null;
+ }
+
+ const myId=String(currentUser.id);
+ const otherId=String(person.id);
+
+ // Konekte Realtime anvan chaje mesaj yo
+ messageChannel=db.channel(
+  'dm-'+[myId,otherId].sort().join('-')
+ )
+ .on('postgres_changes',{
+  event:'INSERT',
+  schema:'public',
+  table:'messages',
+  filter:'receiver_id=eq.'+myId
+ },payload=>{
+  const m=payload.new;
+
+  if(
+   String(m.sender_id)===otherId &&
+   String(m.receiver_id)===myId
+  ){
+   appendMessage(m);
+  }
+ })
+ .on('postgres_changes',{
+  event:'INSERT',
+  schema:'public',
+  table:'messages',
+  filter:'receiver_id=eq.'+otherId
+ },payload=>{
+  const m=payload.new;
+
+  if(
+   String(m.sender_id)===myId &&
+   String(m.receiver_id)===otherId
+  ){
+   appendMessage(m);
+  }
+ })
+ .subscribe(status=>{
+  console.log('ZENVIA Realtime:',status);
+ });
+
  await loadMessages();
-
- if(messageChannel)db.removeChannel(messageChannel);
-
- messageChannel=db.channel('dm-'+[currentUser.id,person.id].sort().join('-'))
-  .on('postgres_changes',{
-   event:'INSERT',
-   schema:'public',
-   table:'messages'
-  },payload=>{
-   const m=payload.new;
-
-   if(
-    (m.sender_id===currentUser.id&&m.receiver_id===activeContact.id)||
-    (m.sender_id===activeContact.id&&m.receiver_id===currentUser.id)
-   ){
-    appendMessage(m);
-   }
-  }).subscribe();
 }
 
 function appendMessage(m){
+ const box=$('messages');
+
+ if(!box)return;
+
+ // Evite menm mesaj la parèt de fwa
+ if(m.id && box.querySelector('[data-message-id="'+m.id+'"]')){
+  return;
+ }
+
  const el=document.createElement('div');
- el.className='bubble'+(m.sender_id===currentUser.id?' mine':'');
+ el.className='bubble'+
+  (String(m.sender_id)===String(currentUser.id)?' mine':'');
+
+ if(m.id)el.dataset.messageId=m.id;
 
  if(m.content){
   const t=document.createElement('div');
@@ -536,11 +579,32 @@ function appendMessage(m){
   el.appendChild(im);
  }
 
- $('messages').appendChild(el);
- $('messages').scrollTop=$('messages').scrollHeight;
+ box.appendChild(el);
+ box.scrollTop=box.scrollHeight;
 }
 
 async function loadMessages(){
+ if(!activeContact||!currentUser)return;
+
+ const myId=String(currentUser.id);
+ const otherId=String(activeContact.id);
+
+ const {data,error}=await db.from('messages')
+  .select('*')
+  .or(
+   'and(sender_id.eq.'+myId+',receiver_id.eq.'+otherId+'),and(sender_id.eq.'+otherId+',receiver_id.eq.'+myId+')'
+  )
+  .order('created_at',{ascending:true});
+
+ if(error){
+  say('chatMessage','Erè mesaj: '+error.message);
+  return;
+ }
+
+ $('messages').innerHTML='';
+ (data||[]).forEach(appendMessage);
+}
+
  const other=activeContact.id;
 
  const {data,error}=await db.from('messages')

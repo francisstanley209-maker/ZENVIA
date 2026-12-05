@@ -639,4 +639,95 @@ async function loadStatuses(){
   if(profile.avatar_url)avatar.appendChild(safeImage(profile.avatar_url));
   else avatar.textContent='👤';
 
-  const name=document.createElement('stt
+    const name=document.createElement('strong');
+  name.textContent=profile.full_name||'Itilizatè ZENVIA';
+
+  const date=document.createElement('small');
+  date.className='status-time';
+  date.textContent=new Date(status.created_at).toLocaleString('ht-HT');
+
+  head.appendChild(avatar);
+  head.appendChild(name);
+  head.appendChild(date);
+  item.appendChild(head);
+
+  if(status.content){
+    const content=document.createElement('p');
+    content.className='status-content';
+    content.textContent=status.content;
+    item.appendChild(content);
+  }
+
+  if(status.image_url){
+    const photo=safeImage(status.image_url);
+    photo.className='status-photo';
+    item.appendChild(photo);
+  }
+
+  if(status.user_id===currentUser.id){
+    const del=document.createElement('button');
+    del.className='status-delete';
+    del.textContent='Efase';
+    del.onclick=()=>deleteStatus(status.id);
+    item.appendChild(del);
+  }
+
+  statusList.appendChild(item);
+});
+}
+
+async function deleteStatus(id){
+  if(!currentUser)return;
+
+  const {error}=await db
+    .from('statuses')
+    .delete()
+    .eq('id',id)
+    .eq('user_id',currentUser.id);
+
+  if(error){
+    alert('Erè lè nap efase estati: '+error.message);
+    return;
+  }
+
+  loadStatuses();
+}
+
+async function publishStatus(){
+  if(!currentUser){
+    alert('Konekte anvan ou pibliye estati.');
+    return;
+  }
+
+  const content=document.getElementById('statusText').value.trim();
+  const file=document.getElementById('statusImage').files[0];
+  let image_url=null;
+
+  if(!content && !file){
+    alert('Ekri yon mesaj oswa chwazi yon foto.');
+    return;
+  }
+
+  if(file){
+    image_url=await uploadFile(file,'statuses');
+    if(!image_url)return;
+  }
+
+  const {error}=await db.from('statuses').insert({
+    user_id:currentUser.id,
+    content:content||'',
+    image_url:image_url
+  });
+
+  if(error){
+    alert('Erè lè nap pibliye estati: '+error.message);
+    return;
+  }
+
+  document.getElementById('statusText').value='';
+  document.getElementById('statusImage').value='';
+  loadStatuses();
+}
+
+document.getElementById('publishStatusBtn')?.addEventListener('click',publishStatus);
+document.getElementById('refreshStatusesBtn')?.addEventListener('click',loadStatuses);

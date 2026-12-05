@@ -17,7 +17,7 @@ header small{color:#a8c6e8}
 .header-btn,.action{background:#087cff;color:#fff;border:0;border-radius:24px;padding:11px 16px;cursor:pointer}
 .header-btn{margin-left:auto}
 .tabs{display:flex;justify-content:space-around;background:#0b203b}
-.tab{background:none;color:#b7cce4;padding:13px 20px;font-size:15px}
+.tab{background:none;color:#b7cce4;padding:13px 20px;font-size:15px;border:0}
 .tab.active{color:#19baff;border-bottom:3px solid #19baff}
 main{padding:12px 12px 88px;max-width:760px;margin:auto}
 .page{display:none}
@@ -39,7 +39,7 @@ textarea{min-height:85px;resize:vertical}
 .row input{flex:1}
 .row button{white-space:nowrap}
 nav{position:fixed;bottom:0;left:0;right:0;background:#091c35;display:flex;justify-content:space-around;padding:9px 2px;border-top:1px solid #1b4168;z-index:5}
-nav button{background:none;color:#a9bed5;font-size:11px;padding:3px}
+nav button{background:none;color:#a9bed5;font-size:11px;padding:3px;border:0}
 nav button.active{color:#18baff}
 nav span{display:block;font-size:19px;margin-bottom:3px}
 .action:disabled{opacity:.5}
@@ -181,7 +181,6 @@ let currentUser=null,currentProfile=null,activeContact=null,activeGroup=null,mes
 
 const $=id=>document.getElementById(id);
 
-// Meni yo dwe kontinye mache menm si Supabase pa disponib.
 try{
  if(!window.supabase || typeof window.supabase.createClient!=="function"){
   throw new Error("Bibliyotèk koneksyon an pa chaje. Verifye entènèt la.");
@@ -253,31 +252,32 @@ async function register(){
 
  say('authMessage','Kreyasyon kont lan ap fèt...');
 
- const {data,error}=await db.auth.signUp({
-  email,
-  password,
-  options:{
-   data:{
-    full_name:name,
-    phone_number:phone
+ try{
+  const {data,error}=await db.auth.signUp({
+   email,
+   password,
+   options:{
+    data:{
+     full_name:name,
+     phone_number:phone
+    }
+   }
+  });
+
+  if(error)throw error;
+
+  if(data.user){
+   if(data.session){
+    currentUser=data.user;
+    await saveProfileData(name,phone,null);
+    await loadApp();
+    say('authMessage','Kont ou kreye!');
+   }else{
+    say('authMessage','Kont la kreye. Verifye imèl ou, apre sa konekte. Non ak nimewo ou ap rete nan kont lan.');
    }
   }
- });
-
- if(error){
-  say('authMessage',error.message);
-  return;
- }
-
- if(data.user){
-  if(data.session){
-   currentUser=data.user;
-   await saveProfileData(name,phone,null);
-   await loadApp();
-   say('authMessage','Kont ou kreye!');
-  }else{
-   say('authMessage','Kont la kreye. Verifye imèl ou, apre sa konekte. Non ak nimewo ou ap rete nan kont lan.');
-  }
+ }catch(e){
+  say('authMessage','Erè: '+e.message);
  }
 }
 
@@ -297,24 +297,34 @@ async function login(){
 
  say('authMessage','Koneksyon an ap fèt...');
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
 
- if(error){
-  say('authMessage',error.message);
-  return;
+  if(error)throw error;
+
+  currentUser=data.user;
+  await loadApp();
+  say('authMessage','Ou konekte avèk siksè!');
+ }catch(e){
+  say('authMessage','Erè: '+e.message);
  }
-
- currentUser=data.user;
- await loadApp();
- say('authMessage','Ou konekte avèk siksè!');
 }
 
 async function logout(){
  if(!db)return;
 
+ if(messageChannel)await db.removeChannel(messageChannel);
+ if(groupChannel)await db.removeChannel(groupChannel);
+
+ messageChannel=null;
+ groupChannel=null;
+
  await db.auth.signOut();
  currentUser=null;
  currentProfile=null;
+ activeContact=null;
+ activeGroup=null;
+
  showPage('auth');
  say('authMessage','Ou dekonekte.');
 }
@@ -371,9 +381,16 @@ function renderProfile(){
  $('profilePhoneInput').value=currentProfile.phone_number||'';
  $('profileEmail').textContent=currentUser.email||'';
 
- $('profileAvatar').innerHTML=currentProfile.avatar_url
-  ?'<img src="'+currentProfile.avatar_url+'" alt="Foto pwofil">'
-  :'👤';
+ $('profileAvatar').innerHTML='';
+
+ if(currentProfile.avatar_url){
+  const im=document.createElement('img');
+  im.src=currentProfile.avatar_url;
+  im.alt='Foto pwofil';
+  $('profileAvatar').appendChild(im);
+ }else{
+  $('profileAvatar').textContent='👤';
+ }
 }
 
 async function loadApp(){
@@ -415,7 +432,13 @@ async function checkSession(){
   return;
  }
 
- const {data}=await db.auth.getSession();
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  showPage('auth');
+  say('authMessage','Erè koneksyon: '+error.message);
+  return;
+ }
 
  if(data.session){
   currentUser=data.session.user;
@@ -486,7 +509,6 @@ function searchContacts(){
  });
 }
 
-
 async function openChat(person){
  if(!currentUser){
   showPage('auth');
@@ -500,7 +522,6 @@ async function openChat(person){
 
  showPage('conversation');
 
- // Retire ansyen abònman an
  if(messageChannel){
   await db.removeChannel(messageChannel);
   messageChannel=null;
@@ -509,7 +530,6 @@ async function openChat(person){
  const myId=String(currentUser.id);
  const otherId=String(person.id);
 
- // Konekte Realtime anvan chaje mesaj yo
  messageChannel=db.channel(
   'dm-'+[myId,otherId].sort().join('-')
  )
@@ -555,7 +575,6 @@ function appendMessage(m){
 
  if(!box)return;
 
- // Evite menm mesaj la parèt de fwa
  if(m.id && box.querySelector('[data-message-id="'+m.id+'"]')){
   return;
  }
@@ -583,7 +602,6 @@ function appendMessage(m){
  box.scrollTop=box.scrollHeight;
 }
 
-
 async function loadMessages(){
  if(!activeContact||!currentUser)return;
 
@@ -606,7 +624,10 @@ async function loadMessages(){
  (data||[]).forEach(appendMessage);
 }
 
- if(!activeContact)return;
+/* FONKSYON VOYE MESAJ LA TE MANKE.
+   Kounye a li byen plase andedan fonksyon pa li. */
+async function sendMessage(){
+ if(!activeContact||!currentUser)return;
 
  const content=$('messageText').value.trim();
  const file=$('messageImage').files[0];
@@ -717,188 +738,4 @@ async function loadStatuses(){
   $('statusList').appendChild(card);
  });
 
- if(!data.length)$('statusList').textContent='Poko gen estati.';
-}
-
-async function createGroup(){
- if(!currentUser){
-  showPage('auth');
-  return;
- }
-
- const name=$('groupName').value.trim();
-
- if(!name){
-  alert('Ekri non gwoup la.');
-  return;
- }
-
- try{
-  const {data,error}=await db.from('groups')
-   .insert({name,created_by:currentUser.id})
-   .select()
-   .single();
-
-  if(error)throw error;
-
-  const {error:memberError}=await db.from('group_members')
-   .insert({group_id:data.id,user_id:currentUser.id});
-
-  if(memberError)throw memberError;
-
-  $('groupName').value='';
-  await loadGroups();
-  alert('Gwoup la kreye!');
-
- }catch(e){
-  alert('Erè: '+e.message);
- }
-}
-
-async function loadGroups(){
- if(!currentUser)return;
-
- const {data:members,error}=await db.from('group_members')
-  .select('group_id')
-  .eq('user_id',currentUser.id);
-
- if(error){
-  $('groupList').textContent='Erè gwoup: '+error.message;
-  return;
- }
-
- $('groupList').innerHTML='';
-
- const ids=[...new Set((members||[]).map(x=>x.group_id).filter(Boolean))];
-
- if(!ids.length){
-  $('groupList').textContent='Ou poko nan okenn gwoup.';
-  return;
- }
-
- const {data:groups,error:groupError}=await db.from('groups')
-  .select('id,name,created_at')
-  
-  .in('id',ids);
-
- if(groupError){
-  $('groupList').textContent='Erè: '+groupError.message;
-  return;
- }
-
- groups.forEach(g=>{
-  const el=document.createElement('div');
-  el.className='person';
-
-  const av=document.createElement('div');
-  av.className='avatar';
-  av.textContent='👥';
-
-  const info=document.createElement('div');
-  info.className='info';
-
-  const title=document.createElement('strong');
-  title.textContent=g.name;
-
-  const small=document.createElement('p');
-  small.textContent='Peze pou ouvri gwoup la';
-
-  info.append(title,small);
-  el.append(av,info);
-  el.onclick=()=>openGroup(g);
-
-  $('groupList').appendChild(el);
- });
-}
-
-async function openGroup(group){
- activeGroup=group;
- $('groupTitle').textContent=group.name;
- $('groupMessages').innerHTML='';
- showPage('groupConversation');
-
- await loadGroupMessages();
-
- if(groupChannel)await db.removeChannel(groupChannel);
-
- groupChannel=db.channel('group-'+group.id)
- .on('postgres_changes',{
-  event:'INSERT',
-  schema:'public',
-  table:'group_messages',
-  filter:'group_id=eq.'+group.id
- },payload=>{
-  if(activeGroup?.id===group.id){
-   appendGroupMessage(payload.new);
-  }
- }).subscribe();
-}
-
-function appendGroupMessage(m){
- const el=document.createElement('div');
- el.className='bubble'+
-  (m.user_id===currentUser.id?' mine':'');
-
- const t=document.createElement('div');
- t.textContent=m.content||'';
- el.appendChild(t);
-
- $('groupMessages').appendChild(el);
- $('groupMessages').scrollTop=$('groupMessages').scrollHeight;
-}
-
-async function loadGroupMessages(){
- if(!activeGroup||!currentUser)return;
-
- const {data,error}=await db.from('group_messages')
- .select('*')
- .eq('group_id',activeGroup.id)
- .order('created_at');
-
- if(error){
-  $('groupMessages').textContent='Erè: '+error.message;
-  return;
- }
-
- $('groupMessages').innerHTML='';
- (data||[]).forEach(appendGroupMessage);
-}
-
-async function sendGroupMessage(){
- if(!activeGroup||!currentUser)return;
-
- const content=$('groupMessageText').value.trim();
- if(!content)return;
-
- const {data,error}=await db.from('group_messages')
- .insert({
-  group_id:activeGroup.id,
-  user_id:currentUser.id,
-  content
- }).select().single();
-
- if(error){
-  alert('Erè: '+error.message);
-  return;
- }
-
- if(!groupChannel)appendGroupMessage(data);
-
- $('groupMessageText').value='';
-}
-
-async function startZenvia(){
- await checkSession();
-}
-
-startZenvia();
-
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./service-worker.js')
-  .catch(err=>console.log('Service worker:',err));
- });
-}
-</script>
-</body>
-</html>
+ if(!data.length)$('statusList').textContent='Poko g

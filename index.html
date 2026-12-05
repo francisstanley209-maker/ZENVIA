@@ -732,4 +732,127 @@ async function loadGroups(){
 
  const {data:groups,error:groupError}=await db.from('groups')
   .select('id,name,created_at')
-  .in('id',ids
+  
+  .in('id',ids);
+
+ if(groupError){
+  $('groupList').textContent='Erè: '+groupError.message;
+  return;
+ }
+
+ groups.forEach(g=>{
+  const el=document.createElement('div');
+  el.className='person';
+
+  const av=document.createElement('div');
+  av.className='avatar';
+  av.textContent='👥';
+
+  const info=document.createElement('div');
+  info.className='info';
+
+  const title=document.createElement('strong');
+  title.textContent=g.name;
+
+  const small=document.createElement('p');
+  small.textContent='Peze pou ouvri gwoup la';
+
+  info.append(title,small);
+  el.append(av,info);
+  el.onclick=()=>openGroup(g);
+
+  $('groupList').appendChild(el);
+ });
+}
+
+async function openGroup(group){
+ activeGroup=group;
+ $('groupTitle').textContent=group.name;
+ $('groupMessages').innerHTML='';
+ showPage('groupConversation');
+
+ await loadGroupMessages();
+
+ if(groupChannel)await db.removeChannel(groupChannel);
+
+ groupChannel=db.channel('group-'+group.id)
+ .on('postgres_changes',{
+  event:'INSERT',
+  schema:'public',
+  table:'group_messages',
+  filter:'group_id=eq.'+group.id
+ },payload=>{
+  if(activeGroup?.id===group.id){
+   appendGroupMessage(payload.new);
+  }
+ }).subscribe();
+}
+
+function appendGroupMessage(m){
+ const el=document.createElement('div');
+ el.className='bubble'+
+  (m.user_id===currentUser.id?' mine':'');
+
+ const t=document.createElement('div');
+ t.textContent=m.content||'';
+ el.appendChild(t);
+
+ $('groupMessages').appendChild(el);
+ $('groupMessages').scrollTop=$('groupMessages').scrollHeight;
+}
+
+async function loadGroupMessages(){
+ if(!activeGroup||!currentUser)return;
+
+ const {data,error}=await db.from('group_messages')
+ .select('*')
+ .eq('group_id',activeGroup.id)
+ .order('created_at');
+
+ if(error){
+  $('groupMessages').textContent='Erè: '+error.message;
+  return;
+ }
+
+ $('groupMessages').innerHTML='';
+ (data||[]).forEach(appendGroupMessage);
+}
+
+async function sendGroupMessage(){
+ if(!activeGroup||!currentUser)return;
+
+ const content=$('groupMessageText').value.trim();
+ if(!content)return;
+
+ const {data,error}=await db.from('group_messages')
+ .insert({
+  group_id:activeGroup.id,
+  user_id:currentUser.id,
+  content
+ }).select().single();
+
+ if(error){
+  alert('Erè: '+error.message);
+  return;
+ }
+
+ if(!groupChannel)appendGroupMessage(data);
+
+ $('groupMessageText').value='';
+}
+
+async function startZenvia(){
+ await checkSession();
+}
+
+startZenvia();
+
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./service-worker.js')
+  .catch(err=>console.log('Service worker:',err));
+ });
+}
+</script>
+</body>
+</html>

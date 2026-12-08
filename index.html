@@ -572,20 +572,36 @@ async function sendMessage(){
   msg.textContent='Mesaj la ap voye...';
   let image_url=null;
 
-  if(file)image_url=await uploadFile(file,'chat');
+  if(file) image_url=await uploadFile(file,'chat');
 
-  const {error}=await db.from('messages').insert({
-   sender_id:currentUser.id,
-   receiver_id:currentContact.id,
-   content:content||'',
-   image:image_url
-  });
+  const {data:savedMessage,error}=await db
+   .from('messages')
+   .insert({
+    sender_id:currentUser.id,
+    receiver_id:currentContact.id,
+    content:content||'',
+    image:image_url
+   })
+   .select('id')
+   .single();
 
   if(error)throw error;
 
   input.value='';
   fileInput.value='';
-  msg.textContent='';
+
+  const {data:pushData,error:pushError} =
+   await db.functions.invoke('send-zenvia-push',{
+    body:{messageId:savedMessage.id}
+   });
+
+  if(pushError){
+   console.error('Erè notifikasyon:',pushError);
+   msg.textContent='Mesaj la voye, men notifikasyon an poko konfime.';
+  }else{
+   msg.textContent='';
+  }
+
  }catch(e){
   msg.textContent='Erè: '+e.message;
  }

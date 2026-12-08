@@ -722,6 +722,101 @@ async function sendVoiceMessage() {
 }
 
 
+/* ZENVIA - AKTIVE NOTIFIKASYON WEB PUSH */
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  const rawData = atob(base64);
+  return Uint8Array.from(rawData, char => char.charCodeAt(0));
+}
+
+async function activateNotifications() {
+  const msg = document.getElementById('notificationMessage');
+
+  if (!currentUser) {
+    msg.textContent = 'Konekte nan ZENVIA anvan ou aktive notifikasyon.';
+    return;
+  }
+
+  if (!('serviceWorker' in navigator) ||
+      !('PushManager' in window) ||
+      !('Notification' in window)) {
+    msg.textContent = 'Navigatè sa a pa sipòte notifikasyon.';
+    return;
+  }
+
+  try {
+    msg.textContent = 'Aktivasyon an ap fèt...';
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== 'granted') {
+      msg.textContent = 'Ou pa bay pèmisyon pou notifikasyon.';
+      return;
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(
+          'BKjZ1C0DF-qsU2w2mbfMX2ppqe1qAy2PlzEmKnXbNkFz-4LG-VEZxBfi4WrZrX3bGHSZ-0_j4gNrB7rINZ8bhrg'
+        )
+      });
+    }
+
+    const keys = subscription.toJSON().keys;
+
+    if (!keys?.p256dh || !keys?.auth) {
+      throw new Error('Kle abònman yo pa disponib.');
+    }
+
+    const record = {
+      user_id: currentUser.id,
+      endpoint: subscription.endpoint,
+      p256dh: keys.p256dh,
+      auth: keys.auth
+    };
+
+    const { data: existing, error: findError } = await db
+      .from('push_subscriptions')
+      .select('id')
+      .eq('endpoint', subscription.endpoint)
+      .maybeSingle();
+
+    if (findError) throw findError;
+
+    let saveResult;
+
+    if (existing) {
+      saveResult = await db
+        .from('push_subscriptions')
+        .update(record)
+        .eq('id', existing.id);
+    } else {
+      saveResult = await db
+        .from('push_subscriptions')
+        .insert(record);
+    }
+
+    if (saveResult.error) throw saveResult.error;
+
+    msg.textContent = 'Notifikasyon ZENVIA aktive avèk siksè!';
+
+  } catch (error) {
+    console.error('Erè notifikasyon:', error);
+    msg.textContent = 'Erè notifikasyon: ' + error.message;
+  }
+}
+
+/* FIN NOTIFIKASYON WEB PUSH */
 /* FONKSYON ESTATI */
 
 async function publishStatus(){

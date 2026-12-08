@@ -505,6 +505,16 @@ function renderMessage(m){
  const photoUrl=m.image||m.image_url;
  if(photoUrl)bubble.appendChild(safeImage(photoUrl,'Foto voye nan chat'));
 
+
+if (m.audio_url) {
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  audio.preload = 'none';
+  audio.src = m.audio_url;
+  audio.style.width = '100%';
+  audio.style.marginTop = '8px';
+  bubble.appendChild(audio);
+}
  document.getElementById('messages').appendChild(bubble);
 }
 

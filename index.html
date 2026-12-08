@@ -191,6 +191,22 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
 </nav>
 
 <script>
+/* KONEKSYON FIREBASE ZENVIA */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDpTCoXK3Be6SvDcCDTmH0Xty7sYYsTM2o",
+  authDomain: "zenvia-43605.firebaseapp.com",
+  projectId: "zenvia-43605",
+  storageBucket: "zenvia-43605.firebasestorage.app",
+  messagingSenderId: "545542685367",
+  appId: "1:545542685367:web:c2c88ce71207ba16a14332",
+  measurementId: "G-ES2QTRECD0"
+};
+
+firebase.initializeApp(firebaseConfig);
+const messaging = firebase.messaging();
+
+/* FIN FIREBASE */
 const SUPABASE_URL = "https://uhnporhhezgmuuexxfzi.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_RU7ydrlOC2ZPyrJVpnFU3A_40GozuGu";
 let db=null;

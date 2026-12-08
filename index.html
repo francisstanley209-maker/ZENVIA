@@ -156,7 +156,24 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
    <input id="message" placeholder="Ekri mesaj ou..." onkeydown="if(event.key==='Enter')sendMessage()">
    <button class="action" onclick="sendMessage()">Voye</button>
   </div>
-  <p id="chatMessage" class="muted"></p>
+  
+<div class="row">
+  <button class="action" id="recordVoice"
+    onclick="startVoiceRecording()">🎤 Anrejistre</button>
+
+  <button class="secondary" id="stopVoice"
+    onclick="stopVoiceRecording()" disabled>
+    ⏹ Fini
+  </button>
+</div>
+
+<p id="voiceMessage" class="muted"></p>
+<audio id="voicePreview" controls class="hidden"
+  style="width:100%;margin:8px 0"></audio>
+
+<button class="action hidden" id="sendVoice"
+  onclick="sendVoiceMessage()">Voye mesaj vokal</button>
+
  </div>
 </section>
 

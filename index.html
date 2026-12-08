@@ -868,6 +868,19 @@ async function initZenvia(){
  }
 }
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      await navigator.serviceWorker.register(
+        "./service-worker.js"
+      );
+      console.log("ZENVIA Service Worker aktive");
+    } catch (error) {
+      console.error("Erè Service Worker:", error);
+    }
+  });
+}
+
 initZenvia();
 
 /* FIN ZENVIA */

@@ -558,6 +558,136 @@ async function sendMessage(){
  }
 }
 
+let voiceRecorder = null;
+let voiceChunks = [];
+let voiceBlob = null;
+let voiceStream = null;
+let voicePreviewURL = null;
+
+async function startVoiceRecording() {
+  if (!currentUser || !currentContact) {
+    setText('voiceMessage', 'Chwazi yon kontak anvan.');
+    return;
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia ||
+      !window.MediaRecorder) {
+    setText('voiceMessage',
+      'Navigatè sa a pa sipòte anrejistreman vokal.');
+    return;
+  }
+
+  try {
+    voiceStream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    voiceChunks = [];
+    voiceBlob = null;
+
+    voiceRecorder = new MediaRecorder(voiceStream);
+
+    voiceRecorder.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        voiceChunks.push(event.data);
+      }
+    };
+
+    voiceRecorder.onstop = () => {
+      voiceBlob = new Blob(voiceChunks, {
+        type: voiceRecorder.mimeType || 'audio/webm'
+      });
+
+      if (voicePreviewURL) {
+        URL.revokeObjectURL(voicePreviewURL);
+      }
+
+      voicePreviewURL = URL.createObjectURL(voiceBlob);
+
+      const preview = document.getElementById('voicePreview');
+      preview.src = voicePreviewURL;
+      preview.classList.remove('hidden');
+
+      document.getElementById('sendVoice')
+        .classList.remove('hidden');
+
+      setText('voiceMessage', 'Vwa anrejistre. Ou ka koute l avan ou voye l.');
+      voiceStream.getTracks().forEach(track => track.stop());
+      voiceStream = null;
+    };
+
+    voiceRecorder.start();
+
+    document.getElementById('recordVoice').disabled = true;
+    document.getElementById('stopVoice').disabled = false;
+    setText('voiceMessage', '🔴 Anrejistreman an ap fèt...');
+  } catch (e) {
+    setText('voiceMessage', 'Erè mikwo: ' + e.message);
+  }
+}
+
+function stopVoiceRecording() {
+  if (voiceRecorder &&
+      voiceRecorder.state === 'recording') {
+    voiceRecorder.stop();
+  }
+
+  document.getElementById('recordVoice').disabled = false;
+  document.getElementById('stopVoice').disabled = true;
+}
+
+async function sendVoiceMessage() {
+  if (!requireDatabase('voiceMessage')) return;
+  if (!voiceBlob || !currentUser || !currentContact) return;
+
+  const msg = document.getElementById('voiceMessage');
+
+  try {
+    msg.textContent = 'Mesaj vokal la ap voye...';
+
+    const ext = voiceBlob.type.includes('mp4') ? 'm4a' : 'webm';
+
+    const path = currentUser.id + '/voice/' +
+      Date.now() + '.' + ext;
+
+    const { error: uploadError } = await db.storage
+      .from('zenvia-media')
+      .upload(path, voiceBlob, {
+        contentType: voiceBlob.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = db.storage
+      .from('zenvia-media')
+      .getPublicUrl(path);
+
+    const { error } = await db.from('messages').insert({
+      sender_id: currentUser.id,
+      receiver_id: currentContact.id,
+      content: '',
+      image: null,
+      audio_url: data.publicUrl
+    });
+
+    if (error) throw error;
+
+    voiceBlob = null;
+    voiceChunks = [];
+
+    document.getElementById('voicePreview').classList.add('hidden');
+    document.getElementById('voicePreview').removeAttribute('src');
+    document.getElementById('sendVoice').classList.add('hidden');
+
+    setText('voiceMessage', 'Mesaj vokal voye avèk siksè!');
+
+  } catch (e) {
+    msg.textContent = 'Erè vokal: ' + e.message;
+  }
+}
+
+
 /* FONKSYON ESTATI */
 
 async function publishStatus(){

@@ -1051,6 +1051,11 @@ async function initZenvia(){
 
  if(data.session){
   currentUser=data.session.user;
+if(callChannel){
+  await db.removeChannel(callChannel);
+  callChannel=null;
+}
+await cleanupCall();
   await loadProfile();
   await loadContacts();
  }

@@ -346,6 +346,7 @@ async function register(){
 
  if(data.session){
   currentUser=data.user;
+subscribeCallSignals();
   await loadProfile();
   await loadContacts();
   showPage('profile');

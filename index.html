@@ -120,13 +120,62 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
  <div id="statusList"></div>
 </section>
 
+
 <section id="calls" class="page">
- <h3>Apèl</h3>
- <div class="card">
-  <p>📞 Apèl odyo/videyo reyèl poko konekte.</p>
-  <p class="muted">Sa mande yon sèvis apèl apa. Bouton sa a pa fè apèl reyèl pou kounye a.</p>
- </div>
+  <h3>📞 Apèl ZENVIA</h3>
+
+  <div class="card">
+    <h3>Apèl ak kontak ou</h3>
+    <p class="muted">
+      Chwazi yon moun nan lis kontak ou pou rele li.
+    </p>
+    <button class="action" onclick="showPage('chat')">
+      💬 Chwazi kontak
+    </button>
+  </div>
+
+  <div id="callIncoming" class="card hidden">
+    <h3>📲 Apèl k ap antre</h3>
+    <h2 id="callerName">Yon moun ap rele ou</h2>
+    <button class="action" onclick="answerCall()">
+      ✅ Reponn
+    </button>
+    <button class="secondary" onclick="rejectCall()">
+      ❌ Refize
+    </button>
+  </div>
+
+  <div id="callScreen" class="card hidden">
+    <h3 id="callContactName">Apèl ZENVIA</h3>
+    <p id="callStatus" class="muted">
+      Apèl la ap konekte...
+    </p>
+
+    <video id="remoteVideo"
+      autoplay playsinline
+      style="width:100%;background:#000;border-radius:12px">
+    </video>
+
+    <video id="localVideo"
+      autoplay muted playsinline
+      style="width:110px;height:145px;object-fit:cover;border-radius:12px">
+    </video>
+
+    <div class="row">
+      <button class="action" onclick="toggleMicrophone()">
+        🎤 Mikwo
+      </button>
+      <button class="action" onclick="toggleCamera()">
+        📷 Kamera
+      </button>
+    </div>
+
+    <button class="secondary" onclick="endCall()">
+      🔴 Fini apèl
+    </button>
+  </div>
 </section>
+
 
 <section id="groups" class="page">
  <h3>Gwoup mwen yo</h3>

@@ -1070,6 +1070,393 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+
+/* =================================
+   ZENVIA - SISTEM APPEL WEBRTC
+================================= */
+
+let callChannel = null;
+let peerConnection = null;
+let localStream = null;
+let remoteStream = null;
+let activeCallId = null;
+let activePeerId = null;
+let activeCallType = 'audio';
+let pendingOffer = null;
+let pendingCandidates = [];
+
+const rtcConfig = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ]
+};
+
+function newCallId() {
+  return crypto.randomUUID();
+}
+
+async function sendCallSignal(type, payload = {}) {
+  if (!currentUser || !activePeerId || !activeCallId) {
+    throw new Error('Enfòmasyon apèl la pa konplè.');
+  }
+
+  const { error } = await db.from('call_signals').insert({
+    call_id: activeCallId,
+    sender_id: currentUser.id,
+    receiver_id: activePeerId,
+    signal_type: type,
+    payload: payload
+  });
+
+  if (error) throw error;
+}
+
+function showCallScreen() {
+  document.getElementById('callScreen').classList.remove('hidden');
+  document.getElementById('callIncoming').classList.add('hidden');
+  setText('callContactName', currentContact?.full_name || 'Apèl ZENVIA');
+}
+
+async function prepareMedia(type) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error('Mikwo ak kamera bezwen yon koneksyon HTTPS.');
+  }
+
+  localStream = await navigator.mediaDevices.getUserMedia({
+    audio: true,
+    video: type === 'video'
+  });
+
+  const localVideo = document.getElementById('localVideo');
+  localVideo.srcObject = localStream;
+  localVideo.style.display = type === 'video' ? 'block' : 'none';
+
+  activeCallType = type;
+}
+
+function createPeerConnection() {
+  peerConnection = new RTCPeerConnection(rtcConfig);
+  remoteStream = new MediaStream();
+
+  const remoteVideo = document.getElementById('remoteVideo');
+  remoteVideo.srcObject = remoteStream;
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => {
+      peerConnection.addTrack(track, localStream);
+    });
+  }
+
+  peerConnection.ontrack = event => {
+    event.streams[0]?.getTracks().forEach(track => {
+      if (!remoteStream.getTracks().some(t => t.id === track.id)) {
+        remoteStream.addTrack(track);
+      }
+    });
+
+    remoteVideo.play().catch(() => {});
+    setText('callStatus', 'Apèl la konekte! 💙');
+  };
+
+  peerConnection.onicecandidate = async event => {
+    if (event.candidate && activeCallId) {
+      try {
+        await sendCallSignal('ice-candidate', {
+          candidate: event.candidate.toJSON()
+        });
+      } catch (e) {
+        console.error('ICE error:', e);
+      }
+    }
+  };
+
+  peerConnection.onconnectionstatechange = () => {
+    const state = peerConnection?.connectionState;
+
+    if (state === 'connected') {
+      setText('callStatus', 'Apèl la konekte! 💙');
+    }
+
+    if (state === 'failed') {
+      setText('callStatus',
+        'Koneksyon an echwe. Yon sèvis TURN ka nesesè.');
+    }
+
+    if (state === 'disconnected') {
+      setText('callStatus', 'Koneksyon an koupe.');
+    }
+  };
+}
+
+async function flushCandidates() {
+  if (!peerConnection?.remoteDescription) return;
+
+  const candidates = [...pendingCandidates];
+  pendingCandidates = [];
+
+  for (const candidate of candidates) {
+    try {
+      await peerConnection.addIceCandidate(
+        new RTCIceCandidate(candidate)
+      );
+    } catch (e) {
+      console.error('Candidate error:', e);
+    }
+  }
+}
+
+/* RELE YON KONTAK */
+
+async function startCall(type) {
+  if (!currentUser || !currentContact) {
+    alert('Chwazi yon kontak anvan ou rele.');
+    return;
+  }
+
+  if (activeCallId) {
+    alert('Ou deja gen yon apèl an kou.');
+    return;
+  }
+
+  try {
+    activeCallId = newCallId();
+    activePeerId = currentContact.id;
+
+    await prepareMedia(type);
+
+    createPeerConnection();
+    showCallScreen();
+
+    setText('callStatus', 'Apèl la ap rele...');
+
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+
+    await sendCallSignal('offer', {
+      sdp: peerConnection.localDescription.toJSON(),
+      mode: type,
+      caller_name: currentUser.user_metadata?.full_name || 'Itilizatè ZENVIA'
+    });
+
+  } catch (e) {
+    alert('Erè apèl: ' + e.message);
+    await cleanupCall();
+  }
+}
+
+/* REPONN APÈL */
+
+async function answerCall() {
+  if (!pendingOffer || !activeCallId) return;
+
+  try {
+    await prepareMedia(activeCallType);
+
+    createPeerConnection();
+
+    await peerConnection.setRemoteDescription(
+      new RTCSessionDescription(pendingOffer.sdp)
+    );
+
+    await flushCandidates();
+
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+
+    await sendCallSignal('answer', {
+      sdp: peerConnection.localDescription.toJSON()
+    });
+
+    showCallScreen();
+    setText('callStatus', 'Apèl la ap konekte...');
+
+    pendingOffer = null;
+
+  } catch (e) {
+    alert('Erè repons apèl: ' + e.message);
+    await cleanupCall();
+  }
+}
+
+/* REFIZE APÈL */
+
+async function rejectCall() {
+  try {
+    if (activeCallId && activePeerId) {
+      await sendCallSignal('reject');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+
+  await cleanupCall();
+}
+
+/* FÈMEN APÈL */
+
+async function endCall() {
+  try {
+    if (activeCallId && activePeerId) {
+      await sendCallSignal('hangup');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+
+  await cleanupCall();
+}
+
+/* NETWAYE APÈL */
+
+async function cleanupCall() {
+  if (peerConnection) {
+    peerConnection.onicecandidate = null;
+    peerConnection.close();
+    peerConnection = null;
+  }
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+  }
+
+  remoteStream = null;
+  pendingOffer = null;
+  pendingCandidates = [];
+
+  document.getElementById('localVideo').srcObject = null;
+  document.getElementById('remoteVideo').srcObject = null;
+
+  document.getElementById('callScreen').classList.add('hidden');
+  document.getElementById('callIncoming').classList.add('hidden');
+
+  document.getElementById('localVideo').style.display = 'block';
+
+  activeCallId = null;
+  activePeerId = null;
+}
+
+/* MIKWO */
+
+function toggleMicrophone() {
+  if (!localStream) return;
+
+  const track = localStream.getAudioTracks()[0];
+
+  if (track) {
+    track.enabled = !track.enabled;
+    setText('callStatus',
+      track.enabled ? 'Mikwo aktive 🎤' : 'Mikwo fèmen 🔇');
+  }
+}
+
+/* KAMERA */
+
+function toggleCamera() {
+  if (!localStream) return;
+
+  const track = localStream.getVideoTracks()[0];
+
+  if (track) {
+    track.enabled = !track.enabled;
+    setText('callStatus',
+      track.enabled ? 'Kamera aktive 📷' : 'Kamera fèmen');
+  }
+}
+
+/* RESEVWA SIYAL APÈL */
+
+async function handleCallSignal(signal) {
+  try {
+    const type = signal.signal_type;
+    const payload = signal.payload || {};
+
+    if (type === 'offer') {
+      if (activeCallId) return;
+
+      activeCallId = signal.call_id;
+      activePeerId = signal.sender_id;
+      activeCallType = payload.mode || 'audio';
+      pendingOffer = payload;
+
+      const { data } = await db.from('profiles')
+        .select('full_name')
+        .eq('id', signal.sender_id)
+        .maybeSingle();
+
+      setText('callerName',
+        (data?.full_name || 'Yon itilizatè') +
+        (activeCallType === 'video' ? ' ap fè apèl videyo' : ' ap rele ou'));
+
+      document.getElementById('callIncoming')
+        .classList.remove('hidden');
+
+      return;
+    }
+
+    if (signal.call_id !== activeCallId) return;
+
+    if (type === 'answer' && peerConnection) {
+      await peerConnection.setRemoteDescription(
+        new RTCSessionDescription(payload.sdp)
+      );
+
+      await flushCandidates();
+      setText('callStatus', 'Apèl la ap konekte...');
+    }
+
+    if (type === 'ice-candidate' && payload.candidate) {
+      if (peerConnection?.remoteDescription) {
+        await peerConnection.addIceCandidate(
+          new RTCIceCandidate(payload.candidate)
+        );
+      } else {
+        pendingCandidates.push(payload.candidate);
+      }
+    }
+
+    if (type === 'reject') {
+      alert('Moun nan refize apèl la.');
+      await cleanupCall();
+    }
+
+    if (type === 'hangup') {
+      alert('Apèl la fini.');
+      await cleanupCall();
+    }
+
+  } catch (e) {
+    console.error('Erè siyal apèl:', e);
+  }
+}
+
+/* KOUTE APÈL K AP ANTRE */
+
+function subscribeCallSignals() {
+  if (!currentUser || !db) return;
+
+  if (callChannel) {
+    db.removeChannel(callChannel);
+    callChannel = null;
+  }
+
+  callChannel = db.channel('zenvia-calls-' + currentUser.id)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'call_signals',
+      filter: 'receiver_id=eq.' + currentUser.id
+    }, event => {
+      handleCallSignal(event.new);
+    })
+    .subscribe(status => {
+      console.log('ZENVIA apèl:', status);
+    });
+}
+
+/* FIN SISTÈM APÈL */
+
 initZenvia();
 
 /* FIN ZENVIA */
